@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;800&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,800&display=swap">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#15161a);--ink:light-dark(#17171b,#eeeef2);--soft:light-dark(#5d5f6b,#a9abb8);--line:light-dark(#e3e3ea,#2c2e36);--card:light-dark(#f6f6f9,#1e1f25);--acc:#ff9ccb;--accInk:#17171b;--def:light-dark(#cfe4ff,#24466e);--ind:light-dark(#ffd3e6,#6a2a48);--fod:light-dark(#fff1a8,#5e5220)}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#15161a);--ink:light-dark(#17171b,#eeeef2);--soft:light-dark(#5d5f6b,#a9abb8);--line:light-dark(#e3e3ea,#2c2e36);--card:light-dark(#f6f6f9,#1e1f25);--acc:#ffd23f;--accInk:#17171b;--def:light-dark(#cfe4ff,#24466e);--ind:light-dark(#ffd3e6,#6a2a48);--fod:light-dark(#fff1a8,#5e5220)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
@@ -27,7 +27,7 @@ header{background:#17171b;color:#fff;padding:28px 0 0}
 .grid{display:flex;gap:3px;margin-bottom:14px}
 .grid span{width:clamp(24px,7vw,52px);aspect-ratio:1;background:#fff;color:#17171b;display:grid;place-items:center;font:800 clamp(18px,4vw,28px) Rubik,sans-serif;position:relative}
 .grid span.y{background:var(--acc)}
-.grid span.b{background:#2a2b31}.grid span.h{color:var(--acc);font-size:clamp(16px,3.5vw,24px)}
+.grid span.b{background:#2a2b31}
 .grid span i{position:absolute;top:2px;left:4px;font:600 10px "Nunito Sans";font-style:normal}
 header h1{font-size:clamp(30px,5vw,46px)}
 header p{color:#c9cad3;max-width:62ch;margin:8px 0 18px}
@@ -39,7 +39,7 @@ nav a:hover:not([aria-current]){background:#2a2b31}
 </style>
 <header>
 <div class="wrap">
-<div class="grid" aria-hidden="true"><span class="y"><i>1</i>I</span><span>Z</span><span>Z</span><span class="y">Y</span><span class="b h">♥</span><span><i>2</i>I</span><span class="y">Z</span><span>Z</span><span>Y</span></div>
+<div class="grid" aria-hidden="true"><span class="y"><i>1</i>I</span><span>Z</span><span>Z</span><span class="y">Y</span><span class="b"></span><span><i>2</i>I</span><span class="y">Z</span><span>Z</span><span>Y</span></div>
 <h1>izzy helps izzy with cryptics</h1>
 <p>right bells. this has every indicator i've met and we'll ever meet, and how each lil trick works. every clue you crack you can add and explain and everything in here already has a full clue bank and hints and is properly filled in for ya perusal x</p>
 <nav id="nav"><a href="#clues">Clues</a><a href="#indicators">Indicator bank</a><a href="#techniques">How each trick works</a><a href="#add">Add today's clue</a></nav>
@@ -150,7 +150,7 @@ fieldset{border:2px solid var(--line);border-radius:12px;padding:10px 12px}
 legend{font-weight:800;padding:0 4px}
 </style>
 <h2 style="font-size:30px">Add today's clue</h2>
-<p style="color:var(--soft);max-width:65ch">Fill in as much as you can – only the clue and answer are required. Anything you put as an indicator also shows up in the indicator bank automatically.</p>
+<p style="color:var(--soft);max-width:65ch">talk me through it</p>
 <form class="form" id="addForm">
 <div class="row2"><label>Clue<input id="fClue" required placeholder="Halt! Bring back pots!"></label><label>Letters<input id="fEnum" placeholder="4 or 3,4"></label></div>
 <div class="row2"><label>Answer<input id="fAns" required placeholder="STOP"></label><label>Date<input id="fDate" type="date"></label></div>
@@ -161,7 +161,7 @@ legend{font-weight:800;padding:0 4px}
 <label>Hints <small>one per line, gentle first</small><textarea id="fHints" rows="3"></textarea></label>
 <label>How it works <small>one step per line, like your notes</small><textarea id="fSteps" rows="6" placeholder="Back = reversal indicator&#10;Reverse POTS = STOP&#10;Definition: Halt!"></textarea></label>
 <label>Added by<input id="fBy" placeholder="Your name"></label>
-<div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><button class="save" type="submit" id="saveBtn">Save to our bank</button><button type="button" class="chip" id="cancelEdit" hidden>Cancel editing</button><span class="msg" id="msg" role="status"></span></div>
+<div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><button class="save" type="submit" id="saveBtn">add me x</button><button type="button" class="chip" id="cancelEdit" hidden>Cancel editing</button><span class="msg" id="msg" role="status"></span></div>
 </form>
 </section>
 <p class="status" id="dbStatus">Loading our added clues…</p>
@@ -574,7 +574,7 @@ function marked(c,show){
 function cardHTML(c){
   const o=state.open[c.id]||{};
   const types=(c.t||[]);
-  const src=c.src==="ours"?"From our notes":c.src==="example"?"Extra example for a missing technique":`Added by ${esc(c.by||"us")}${c.date?" · "+esc(c.date):""}`;
+  const src=c.src==="ours"?"From our notes":c.src==="example"?"Extra example for a missing technique":`cracked by ${esc(c.by||"izzy")}${c.date?" · "+esc(c.date):""}`;
   const hints=(c.h||[]).filter(Boolean);
   let rev="";
   if(o.hint)rev+=`<div><b>Hint ${o.hint} of ${hints.length}</b>${hints.slice(0,o.hint).map(esc).join("<br>")}</div>`;
@@ -588,7 +588,7 @@ function cardHTML(c){
   return `<article class="card" id="c-${esc(c.id)}">
 <p class="q">${marked(c,o)} <span style="color:var(--soft)">(${esc(c.e||"?")})</span></p>
 <div class="meta">${state.hideTypes&&!o.ans&&!o.how?"":types.map(tagHTML).join("")} ${src}</div>
-<div class="btns">${hints.length?`<button data-id="${esc(c.id)}" data-k="hint" aria-pressed="${!!o.hint}">${o.hint>=hints.length?"Hide hints":o.hint?"Next hint":"Hint"}</button>`:""}${b("def","Definition")}${b("ind","Indicator")}${b("fod","Fodder")}${b("how","How it works")}${b("ans","Answer","ans")}${b("all","Show everything")}</div>
+<div class="btns">${hints.length?`<button data-id="${esc(c.id)}" data-k="hint" aria-pressed="${!!o.hint}">${o.hint>=hints.length?"Hide hints":o.hint?"Next hint":"Hint"}</button>`:""}${b("def","Definition")}${b("ind","Indicator")}${b("fod","Fodder")}${b("how","How it works")}${b("ans","Answer","ans")}${b("all","just fucking tell me i give up i need you to talk me through it right now")}</div>
 ${rev?`<div class="rev">${rev}</div>`:""}
 ${c.src==="added"?`<div class="own"><button data-edit="${esc(c.id)}">Edit</button><button data-del="${esc(c.id)}">${state.confirm===c.id?"Tap again to delete":"Delete"}</button></div>`:""}
 </article>`;
@@ -600,8 +600,8 @@ function matches(c){
 }
 function renderClues(){
   const list=allClues().filter(matches);
-  $("count").textContent=`${list.length} clue${list.length===1?"":"s"}${state.q||state.types.size?" match":" in the bank"}`;
-  $("cards").innerHTML=list.length?list.map(cardHTML).join(""):`<div class="empty">Nothing matches yet.</div>`;
+  $("count").textContent=`${list.length} clue${list.length===1?"":"s"}${state.q||state.types.size?" match":" cracked so far"}`;
+  $("cards").innerHTML=list.length?list.map(cardHTML).join(""):`<div class="empty">nothing yet – get cracking x</div>`;
 }
 function renderTypeChips(){
   const used=new Set(allClues().flatMap(c=>c.t||[]));
@@ -690,7 +690,7 @@ let indN=0;
 function addIndRow(w="",k="anagram"){const i=indN++;const d=document.createElement("div");d.className="indrow";d.innerHTML=`<input id="fIw${i}" placeholder="e.g. back" aria-label="Indicator word"><select id="fIk${i}" aria-label="Indicator type">${[...TYPES,T.position].map(t=>`<option value="${t.k}">${esc(t.name)}</option>`).join("")}</select><button type="button" aria-label="Remove">×</button>`;d.querySelector("input").value=w;d.querySelector("select").value=k;d.querySelector("button").onclick=()=>d.remove();$("fInds").append(d)}
 addIndRow();
 $("addInd").onclick=()=>addIndRow();
-function resetForm(){$("addForm").reset();$("fDate").value=today();formTypes.clear();renderFormTypes();$("fInds").innerHTML="";addIndRow();editingId=null;$("cancelEdit").hidden=true;$("saveBtn").textContent="Save to our bank";try{$("fBy").value=JSON.parse(localStorage.getItem("cb-ui")||"{}").by||""}catch(e){}}
+function resetForm(){$("addForm").reset();$("fDate").value=today();formTypes.clear();renderFormTypes();$("fInds").innerHTML="";addIndRow();editingId=null;$("cancelEdit").hidden=true;$("saveBtn").textContent="add me x";try{$("fBy").value=JSON.parse(localStorage.getItem("cb-ui")||"{}").by||""}catch(e){}}
 $("cancelEdit").onclick=()=>{resetForm();location.hash="clues"};
 function startEdit(id){
   const c=added.find(x=>x.id===id);if(!c)return;resetForm();editingId=id;
@@ -707,7 +707,7 @@ $("addForm").addEventListener("submit",async e=>{
   const id=editingId||("u"+Date.now().toString(36)+Math.random().toString(36).slice(2,6));
   const doc={id,c:$("fClue").value.trim(),e:$("fEnum").value.trim()||String($("fAns").value.replace(/[^a-z]/gi,"").length),a:$("fAns").value.trim().toUpperCase(),t:[...formTypes],d:$("fDef").value.trim(),i:inds,f:$("fFod").value.trim(),h:lines($("fHints").value),s:lines($("fSteps").value),by:$("fBy").value.trim(),date:$("fDate").value||today()};
   $("saveBtn").disabled=true;$("msg").textContent="Saving…";
-  try{await store.put("clues",doc);saveUI();$("msg").textContent=editingId?"Changes saved ✓":"Saved – it's at the top of the clue bank ✓";const wasEdit=editingId;resetForm();if(wasEdit)location.hash="clues"}
+  try{await store.put("clues",doc);saveUI();$("msg").textContent=editingId?"Changes saved ✓":"saved! it's at the top now";const wasEdit=editingId;resetForm();if(wasEdit)location.hash="clues"}
   catch(err){$("msg").textContent="Couldn't save: "+err.message}
   finally{$("saveBtn").disabled=false}
 });
@@ -734,7 +734,7 @@ const store=(()=>{
     return out;
   }
   function show(){renderTypeChips();renderClues();if(location.hash==="#indicators")renderBank();if(location.hash==="#techniques")renderTechs();
-    $("dbStatus").textContent=`Shared bank connected · ${added.length} clue${added.length===1?"":"s"} added by us so far.`}
+    $("dbStatus").textContent=`${added.length} clue${added.length===1?"":"s"} added by us so far x`}
   async function load(){try{const [c,i]=await Promise.all([list("clues"),list("indicators")]);added=c;addedInds=i;show()}catch(e){$("dbStatus").textContent="Couldn't load our added clues: "+e.message}}
   async function put(col,x){
     const r=await fetch(base+col+"/"+encodeURIComponent(x.id),{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({fields:{json:{stringValue:JSON.stringify(x)}}})});
