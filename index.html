@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Cryptic clue bank</title>
+<title>izzy helps izzy with cryptics</title>
 <meta name="description" content="A shared study bank for learning cryptic crossword clues in the style of Minute Cryptic. Browse solved clues and reveal hints, the definition, indicator, fodder, full explanation and answer step by step. Includes an indicator word bank grouped by clue type, plain-English technique guides, and a form to add each day's clue.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;800&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,800&display=swap">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#15161a);--ink:light-dark(#17171b,#eeeef2);--soft:light-dark(#5d5f6b,#a9abb8);--line:light-dark(#e3e3ea,#2c2e36);--card:light-dark(#f6f6f9,#1e1f25);--acc:#ffd23f;--accInk:#17171b;--def:light-dark(#cfe4ff,#24466e);--ind:light-dark(#ffd3e6,#6a2a48);--fod:light-dark(#fff1a8,#5e5220)}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#15161a);--ink:light-dark(#17171b,#eeeef2);--soft:light-dark(#5d5f6b,#a9abb8);--line:light-dark(#e3e3ea,#2c2e36);--card:light-dark(#f6f6f9,#1e1f25);--acc:#ff9ccb;--accInk:#17171b;--def:light-dark(#cfe4ff,#24466e);--ind:light-dark(#ffd3e6,#6a2a48);--fod:light-dark(#fff1a8,#5e5220)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
@@ -27,7 +27,7 @@ header{background:#17171b;color:#fff;padding:28px 0 0}
 .grid{display:flex;gap:3px;margin-bottom:14px}
 .grid span{width:clamp(24px,7vw,52px);aspect-ratio:1;background:#fff;color:#17171b;display:grid;place-items:center;font:800 clamp(18px,4vw,28px) Rubik,sans-serif;position:relative}
 .grid span.y{background:var(--acc)}
-.grid span.b{background:#2a2b31}
+.grid span.b{background:#2a2b31}.grid span.h{color:var(--acc);font-size:clamp(16px,3.5vw,24px)}
 .grid span i{position:absolute;top:2px;left:4px;font:600 10px "Nunito Sans";font-style:normal}
 header h1{font-size:clamp(30px,5vw,46px)}
 header p{color:#c9cad3;max-width:62ch;margin:8px 0 18px}
@@ -39,9 +39,9 @@ nav a:hover:not([aria-current]){background:#2a2b31}
 </style>
 <header>
 <div class="wrap">
-<div class="grid" aria-hidden="true"><span class="y"><i>1</i>C</span><span>R</span><span>Y</span><span class="y">P</span><span>T</span><span>I</span><span>C</span><span class="b"></span><span><i>2</i>B</span><span>A</span><span class="y">N</span><span>K</span></div>
-<h1>Our cryptic clue bank</h1>
-<p>Every clue we've cracked, every indicator word we've met, and how each trick works – in plain words. Reveal as little or as much as you need.</p>
+<div class="grid" aria-hidden="true"><span class="y"><i>1</i>I</span><span>Z</span><span>Z</span><span class="y">Y</span><span class="b h">♥</span><span><i>2</i>I</span><span class="y">Z</span><span>Z</span><span>Y</span></div>
+<h1>izzy helps izzy with cryptics</h1>
+<p>right bells. this has every indicator i've met and we'll ever meet, and how each lil trick works. every clue you crack you can add and explain and everything in here already has a full clue bank and hints and is properly filled in for ya perusal x</p>
 <nav id="nav"><a href="#clues">Clues</a><a href="#indicators">Indicator bank</a><a href="#techniques">How each trick works</a><a href="#add">Add today's clue</a></nav>
 </div>
 </header>
