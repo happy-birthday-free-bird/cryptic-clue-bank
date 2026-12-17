@@ -163,12 +163,6 @@ legend{font-weight:800;padding:0 4px}
 <label>Added by<input id="fBy" placeholder="Your name"></label>
 <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><button class="save" type="submit" id="saveBtn">Save to our bank</button><button type="button" class="chip" id="cancelEdit" hidden>Cancel editing</button><span class="msg" id="msg" role="status"></span></div>
 </form>
-<form class="form" id="keyForm" style="margin-top:34px;background:var(--card);padding:16px;border-radius:14px">
-<h3 style="font-size:20px">Save key</h3>
-<p style="margin:0;color:var(--soft)">Anyone can browse the bank. To add, edit or delete, put in the save key once on each phone or laptop – it stays on that device only.</p>
-<div class="row2"><label>Save key<input id="kKey" type="password" autocomplete="off" placeholder="github_pat_…"></label><label>Repo<input id="kRepo" placeholder="username/cryptic-clue-bank"></label></div>
-<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button class="save" type="submit">Save key on this device</button><button type="button" class="chip" id="kForget">Forget key</button><span class="msg" id="kMsg" role="status"></span></div>
-</form>
 </section>
 <p class="status" id="dbStatus">Loading our added clues…</p>
 </main>
@@ -665,10 +659,9 @@ $("ibank").addEventListener("click",e=>{const b=e.target.closest("[data-w]");if(
 $("indType").innerHTML=TYPES.filter(t=>t.k!=="abbreviation").map(t=>`<option value="${t.k}">${esc(t.name)}</option>`).join("");
 $("indForm").addEventListener("submit",async e=>{
   e.preventDefault();const word=$("indWord").value.trim();if(!word)return;
-  if(!store.ready()){$("dbStatus").textContent="To save, add your save key first (bottom of the 'Add today's clue' tab).";return}
   const id="i"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
   const x={id,word,type:$("indType").value,by:$("fBy").value||"",at:new Date().toISOString()};
-  try{await store.change(b=>{b.indicators.push(x)},"Add indicator: "+word);$("indWord").value="";}
+  try{await store.put("indicators",x);$("indWord").value="";}
   catch(err){$("dbStatus").textContent="Couldn't save that word: "+err.message}
 });
 
@@ -709,17 +702,16 @@ function startEdit(id){
 }
 $("addForm").addEventListener("submit",async e=>{
   e.preventDefault();
-  if(!store.ready()){$("msg").textContent="Add your save key below first, then try again.";return}
   const inds=[...$("fInds").querySelectorAll(".indrow")].map(r=>[r.querySelector("input").value.trim(),r.querySelector("select").value]).filter(x=>x[0]);
   const lines=v=>v.split("\n").map(s=>s.trim()).filter(Boolean);
   const id=editingId||("u"+Date.now().toString(36)+Math.random().toString(36).slice(2,6));
   const doc={id,c:$("fClue").value.trim(),e:$("fEnum").value.trim()||String($("fAns").value.replace(/[^a-z]/gi,"").length),a:$("fAns").value.trim().toUpperCase(),t:[...formTypes],d:$("fDef").value.trim(),i:inds,f:$("fFod").value.trim(),h:lines($("fHints").value),s:lines($("fSteps").value),by:$("fBy").value.trim(),date:$("fDate").value||today()};
   $("saveBtn").disabled=true;$("msg").textContent="Saving…";
-  try{await store.change(b=>{b.clues=b.clues.filter(c=>c.id!==id);b.clues.push(doc)},(editingId?"Edit clue: ":"Add clue: ")+doc.a);saveUI();$("msg").textContent=editingId?"Changes saved ✓":"Saved – it's at the top of the clue bank ✓";const wasEdit=editingId;resetForm();if(wasEdit)location.hash="clues"}
+  try{await store.put("clues",doc);saveUI();$("msg").textContent=editingId?"Changes saved ✓":"Saved – it's at the top of the clue bank ✓";const wasEdit=editingId;resetForm();if(wasEdit)location.hash="clues"}
   catch(err){$("msg").textContent="Couldn't save: "+err.message}
   finally{$("saveBtn").disabled=false}
 });
-async function removeClue(id){if(!store.ready()){$("dbStatus").textContent="Add your save key to delete clues.";return}try{await store.change(b=>{b.clues=b.clues.filter(c=>c.id!==id)},"Delete clue")}catch(err){$("dbStatus").textContent="Couldn't delete: "+err.message}}
+async function removeClue(id){try{await store.del("clues",id)}catch(err){$("dbStatus").textContent="Couldn't delete: "+err.message}}
 
 /* ---------- routing ---------- */
 const views=["clues","indicators","techniques","add"];
@@ -729,43 +721,36 @@ addEventListener("hashchange",()=>{route();scrollTo(0,0)});
 function renderAll(){renderTypeChips();renderClues();route()}
 renderFormTypes();if(innerWidth<600)$("filt").open=false;renderAll();
 
-/* ---------- shared storage: bank.json in the GitHub repo ---------- */
+/* ---------- shared storage: Firebase Firestore (open, no sign-in) ---------- */
+const FIREBASE_PROJECT="cryptic-clue-bank";
 const store=(()=>{
-  const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}};
-  const guess=()=>{const h=location.hostname;if(h.endsWith(".github.io")){const seg=location.pathname.split("/").filter(Boolean)[0];return h.split(".")[0]+"/"+(seg||h)}return ""};
-  let repo=ls("cb-repo")||guess(), key=ls("cb-key")||"", branch="main";
-  const api=p=>`https://api.github.com/repos/${repo}/contents/${p}?ref=${branch}`;
-  const dec=s=>decodeURIComponent(escape(atob(s.replace(/\n/g,""))));
-  const enc=s=>btoa(unescape(encodeURIComponent(s)));
-  const norm=b=>({clues:Array.isArray(b&&b.clues)?b.clues:[],indicators:Array.isArray(b&&b.indicators)?b.indicators:[]});
-  async function read(){
-    if(key){const r=await fetch(api("bank.json"),{headers:{Authorization:"Bearer "+key,Accept:"application/vnd.github+json"},cache:"no-store"});
-      if(r.status===404)return {data:norm({}),sha:null};
-      if(!r.ok)throw new Error(r.status===401?"that save key isn't working":"GitHub said "+r.status);
-      const j=await r.json();return {data:norm(JSON.parse(dec(j.content))),sha:j.sha}}
-    const r=await fetch("bank.json?t="+Date.now(),{cache:"no-store"});if(!r.ok)return {data:norm({}),sha:null};return {data:norm(await r.json()),sha:null};
+  const base=`https://firestore.googleapis.com/v1/projects/${FIREBASE_PROJECT}/databases/(default)/documents/`;
+  async function list(col){
+    const out=[];let tok="";
+    do{const r=await fetch(base+col+"?pageSize=300"+(tok?"&pageToken="+encodeURIComponent(tok):""),{cache:"no-store"});
+      if(!r.ok)throw new Error("the database said "+r.status);
+      const j=await r.json();for(const d of j.documents||[]){try{const x=JSON.parse(d.fields.json.stringValue);if(x&&typeof x==="object")out.push({...x,id:d.name.split("/").pop()})}catch(e){}}
+      tok=j.nextPageToken||""}while(tok);
+    return out;
   }
-  function apply(d){added=d.clues;addedInds=d.indicators;renderTypeChips();renderClues();if(location.hash==="#indicators")renderBank();if(location.hash==="#techniques")renderTechs()}
-  function status(){$("dbStatus").textContent=key?`Saving is on · ${added.length} clue${added.length===1?"":"s"} added by us so far.`:`${added.length} clue${added.length===1?"":"s"} added by us so far. You can browse everything – to add clues, put in the save key (Add today's clue tab).`}
-  async function load(){try{const {data}=await read();apply(data)}catch(e){$("dbStatus").textContent="Couldn't load our added clues: "+e.message;return}status()}
-  async function change(fn,msg){
-    for(let n=0;n<4;n++){
-      const {data,sha}=await read();fn(data);
-      const r=await fetch(api("bank.json").split("?")[0],{method:"PUT",headers:{Authorization:"Bearer "+key,Accept:"application/vnd.github+json"},body:JSON.stringify({message:msg,branch,content:enc(JSON.stringify(data,null,1)),...(sha?{sha}:{})})});
-      if(r.ok){apply(data);status();return}
-      if(r.status===409||r.status===422)continue;
-      throw new Error(r.status===401||r.status===403?"the save key was refused – check it can write to this repo":"GitHub said "+r.status);
-    }
-    throw new Error("someone else was saving at the same moment – try again");
+  function show(){renderTypeChips();renderClues();if(location.hash==="#indicators")renderBank();if(location.hash==="#techniques")renderTechs();
+    $("dbStatus").textContent=`Shared bank connected · ${added.length} clue${added.length===1?"":"s"} added by us so far.`}
+  async function load(){try{const [c,i]=await Promise.all([list("clues"),list("indicators")]);added=c;addedInds=i;show()}catch(e){$("dbStatus").textContent="Couldn't load our added clues: "+e.message}}
+  async function put(col,x){
+    const r=await fetch(base+col+"/"+encodeURIComponent(x.id),{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({fields:{json:{stringValue:JSON.stringify(x)}}})});
+    if(!r.ok)throw new Error("the database said "+r.status);
+    const arr=col==="clues"?added:addedInds;const k=arr.findIndex(y=>y.id===x.id);k>=0?arr[k]=x:arr.push(x);show();
   }
-  return {ready:()=>!!(key&&repo),load,change,get repo(){return repo},get key(){return key},
-    set(r,k){repo=r.trim();key=k.trim();ls("cb-repo",repo||null);ls("cb-key",key||null);return load()}};
+  async function del(col,id){
+    const r=await fetch(base+col+"/"+encodeURIComponent(id),{method:"DELETE"});
+    if(!r.ok)throw new Error("the database said "+r.status);
+    if(col==="clues")added=added.filter(c=>c.id!==id);else addedInds=addedInds.filter(c=>c.id!==id);show();
+  }
+  return {load,put,del};
 })();
-$("kRepo").value=store.repo;$("kKey").value=store.key?"••••••••":"";
-$("keyForm").addEventListener("submit",async e=>{e.preventDefault();const k=$("kKey").value.includes("•")?store.key:$("kKey").value;$("kMsg").textContent="Checking…";await store.set($("kRepo").value,k);$("kMsg").textContent=store.key?"Saved on this device ✓":"Key removed from this device";$("kKey").value=store.key?"••••••••":""});
-$("kForget").onclick=async()=>{await store.set(store.repo,"");$("kKey").value="";$("kMsg").textContent="Key removed from this device"};
 store.load();
 addEventListener("focus",()=>store.load());
+setInterval(()=>{if(!document.hidden)store.load()},60000);
 }
 </script>
 </body></html>
