@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cryptic clue bank</title>
+<meta name="description" content="A shared study bank for learning cryptic crossword clues in the style of Minute Cryptic. Browse solved clues and reveal hints, the definition, indicator, fodder, full explanation and answer step by step. Includes an indicator word bank grouped by clue type, plain-English technique guides, and a form to add each day's clue.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;800&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#15161a);--ink:light-dark(#17171b,#eeeef2);--soft:light-dark(#5d5f6b,#a9abb8);--line:light-dark(#e3e3ea,#2c2e36);--card:light-dark(#f6f6f9,#1e1f25);--acc:#ffd23f;--accInk:#17171b;--def:light-dark(#cfe4ff,#24466e);--ind:light-dark(#ffd3e6,#6a2a48);--fod:light-dark(#fff1a8,#5e5220)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Rubik,system-ui,sans-serif;line-height:1.05;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid #3b82f6;outline-offset:2px}
+.wrap{max-width:1100px;margin:0 auto;padding:0 16px}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:#17171b;color:#fff;padding:28px 0 0}
+.grid{display:flex;gap:3px;margin-bottom:14px}
+.grid span{width:clamp(24px,7vw,52px);aspect-ratio:1;background:#fff;color:#17171b;display:grid;place-items:center;font:800 clamp(18px,4vw,28px) Rubik,sans-serif;position:relative}
+.grid span.y{background:var(--acc)}
+.grid span.b{background:#2a2b31}
+.grid span i{position:absolute;top:2px;left:4px;font:600 10px "Nunito Sans";font-style:normal}
+header h1{font-size:clamp(30px,5vw,46px)}
+header p{color:#c9cad3;max-width:62ch;margin:8px 0 18px}
+nav{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}nav a{flex:none}
+nav a{color:#fff;text-decoration:none;padding:12px 16px;font-weight:800;border-radius:10px 10px 0 0;min-height:44px}
+nav a[aria-current]{background:var(--bg);color:var(--ink)}
+nav a:hover:not([aria-current]){background:#2a2b31}
+.status{font-size:13px;color:var(--soft);margin:10px 0 0}
+</style>
+<header>
+<div class="wrap">
+<div class="grid" aria-hidden="true"><span class="y"><i>1</i>C</span><span>R</span><span>Y</span><span class="y">P</span><span>T</span><span>I</span><span>C</span><span class="b"></span><span><i>2</i>B</span><span>A</span><span class="y">N</span><span>K</span></div>
+<h1>Our cryptic clue bank</h1>
+<p>Every clue we've cracked, every indicator word we've met, and how each trick works – in plain words. Reveal as little or as much as you need.</p>
+<nav id="nav"><a href="#clues">Clues</a><a href="#indicators">Indicator bank</a><a href="#techniques">How each trick works</a><a href="#add">Add today's clue</a></nav>
+</div>
+</header>
+
+<style>
+main{padding:22px 0 60px}
+.view{display:none}.view.on{display:block}
+.tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.tools input[type=search]{flex:1 1 260px;padding:12px 14px;border:2px solid var(--line);border-radius:12px;background:var(--bg);font-size:16px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:2px solid var(--line);background:var(--bg);border-radius:999px;padding:6px 12px;font-size:14px;font-weight:700;min-height:36px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:middle}
+.count{color:var(--soft);font-size:14px;margin:4px 0 14px}
+.cards{display:grid;gap:14px}
+.card{background:var(--card);border-radius:16px;padding:18px 18px 14px}
+.card .q{font:500 clamp(19px,2.6vw,23px)/1.35 Rubik,sans-serif;margin:0 0 4px}
+.card .q mark{border-radius:4px;padding:0 2px;color:inherit}
+mark.d{background:var(--def)}mark.i{background:var(--ind)}mark.f{background:var(--fod)}
+.meta{font-size:13px;color:var(--soft);margin-bottom:10px}
+.btns{display:flex;gap:6px;flex-wrap:wrap}
+.btns button{border:0;background:var(--bg);border-radius:10px;padding:8px 12px;font-weight:800;font-size:14px;min-height:40px;box-shadow:inset 0 0 0 2px var(--line)}
+.btns button[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--ink)}
+.btns .ans{background:var(--acc);color:var(--accInk);box-shadow:none}
+.rev{margin-top:12px;display:grid;gap:8px}
+.rev>div{background:var(--bg);border-radius:10px;padding:10px 12px}
+.rev b{display:block;font-size:12px;text-transform:none;color:var(--soft);font-weight:800;margin-bottom:2px}
+.rev ol{margin:4px 0 0;padding-left:20px}.rev li{margin:3px 0}
+.rev .big{font:800 24px Rubik,sans-serif;letter-spacing:.06em}
+.fix{border-left:4px solid var(--acc)}
+.tag{display:inline-block;font-size:12px;font-weight:800;border-radius:6px;padding:2px 8px;margin:2px 4px 2px 0;color:#17171b}
+.empty{padding:30px;text-align:center;color:var(--soft)}
+.own{display:flex;gap:6px;margin-top:10px}
+.own button{border:0;background:none;color:var(--soft);font-size:13px;text-decoration:underline;min-height:32px}
+</style>
+<main class="wrap">
+
+<section class="view" id="v-clues">
+<div class="tools">
+<input type="search" id="q" placeholder="Search clues, answers or indicator words…" aria-label="Search clues">
+<button class="chip" id="hideTypes" aria-pressed="true">Hide clue types</button>
+</div>
+<details id="filt" open><summary style="cursor:pointer;font-weight:800;margin-bottom:8px;min-height:32px">Filter by clue type</summary><div class="chips" id="typeChips" aria-label="Filter by clue type"></div></details>
+<p class="count" id="count"></p>
+<div class="cards" id="cards"></div>
+</section>
+
+<section class="view" id="v-indicators">
+<style>
+.isec{margin:0 0 22px}
+.isec h2{font-size:22px;display:flex;align-items:center;gap:10px;margin-bottom:4px}
+.isec .sw{width:18px;height:18px;border-radius:5px}
+.isec p{margin:0 0 8px;color:var(--soft)}
+.isec h3{font-size:15px;margin:10px 0 6px;font-family:"Nunito Sans";font-weight:800}
+.words{display:flex;flex-wrap:wrap;gap:6px}
+.w{border:0;border-radius:8px;padding:6px 10px;font-size:15px;font-weight:600;color:#17171b;min-height:36px}
+.w.used{font-weight:800;box-shadow:inset 0 0 0 2px #17171b}
+.w.added::after{content:" ★"}
+.pairs{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:6px}
+.pairs div{background:var(--card);border-radius:8px;padding:6px 10px;font-size:15px}
+.pairs b{font-family:Rubik;letter-spacing:.04em}
+.addind{background:var(--card);border-radius:14px;padding:14px;display:flex;gap:8px;flex-wrap:wrap;align-items:end;margin-bottom:22px}
+.addind input,.addind select{padding:10px 12px;border:2px solid var(--line);border-radius:10px;background:var(--bg);font-size:16px;font-weight:400;min-height:44px}
+.addind label{display:grid;gap:4px;font-weight:800;font-size:14px;flex:1 1 180px}
+</style>
+<div class="tools"><input type="search" id="iq" placeholder="Is this word an indicator? Type it here…" aria-label="Search indicator words"></div>
+<p class="count">Bold outlined words appear in a clue in our bank – tap any word to see those clues. ★ = added by us.</p>
+<form class="addind" id="indForm">
+<label>New indicator word<input id="indWord" required placeholder="e.g. tipsy"></label>
+<label>Type<select id="indType"></select></label>
+<button class="chip" type="submit" style="background:var(--acc);color:#17171b;border-color:var(--acc)">Add to bank</button>
+</form>
+<div id="ibank"></div>
+</section>
+
+<section class="view" id="v-techniques">
+<style>
+.basics{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px;margin-bottom:28px}
+.basics div{background:var(--card);border-radius:14px;padding:14px}
+.basics b{font-family:Rubik;font-size:18px;display:block;margin-bottom:4px}
+.tech{border-top:2px solid var(--line);padding:20px 0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}
+@media(max-width:760px){.tech{grid-template-columns:minmax(0,1fr)}}
+.tech h2{font-size:26px;display:flex;gap:10px;align-items:center}
+.tech ul{margin:8px 0;padding-left:20px}
+.tech .ex{background:var(--card);border-radius:14px;padding:14px}
+.tech .ex .q{font:500 19px/1.35 Rubik}
+.tech a{color:inherit;font-weight:800}
+</style>
+<h2 style="font-size:30px;margin-bottom:12px">The basics</h2>
+<div class="basics" id="basics"></div>
+<div id="techs"></div>
+</section>
+
+<section class="view" id="v-add">
+<style>
+.form{display:grid;gap:14px;max-width:760px}
+.form label{display:grid;gap:4px;font-weight:800}
+.form small{font-weight:400;color:var(--soft)}
+.form input,.form textarea,.form select{padding:11px 12px;border:2px solid var(--line);border-radius:10px;background:var(--bg);font-size:16px;width:100%}
+.row2{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:10px}
+.indrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 44px;gap:6px;margin-bottom:6px}
+.indrow button{border:0;background:var(--card);border-radius:10px;font-size:20px}
+.save{background:var(--acc);color:#17171b;border:0;border-radius:12px;padding:14px 20px;font:800 17px Rubik;min-height:48px}
+.msg{font-weight:800}
+fieldset{border:2px solid var(--line);border-radius:12px;padding:10px 12px}
+legend{font-weight:800;padding:0 4px}
+</style>
+<h2 style="font-size:30px">Add today's clue</h2>
+<p style="color:var(--soft);max-width:65ch">Fill in as much as you can – only the clue and answer are required. Anything you put as an indicator also shows up in the indicator bank automatically.</p>
+<form class="form" id="addForm">
+<div class="row2"><label>Clue<input id="fClue" required placeholder="Halt! Bring back pots!"></label><label>Letters<input id="fEnum" placeholder="4 or 3,4"></label></div>
+<div class="row2"><label>Answer<input id="fAns" required placeholder="STOP"></label><label>Date<input id="fDate" type="date"></label></div>
+<fieldset><legend>Clue type(s)</legend><div class="chips" id="fTypes"></div></fieldset>
+<label>Definition <small>the part of the clue that means the answer</small><input id="fDef" placeholder="Halt!"></label>
+<div><b>Indicator(s)</b> <small style="color:var(--soft)">the word(s) telling you what to do</small><div id="fInds" style="margin-top:6px"></div><button type="button" class="chip" id="addInd">+ another indicator</button></div>
+<label>Fodder <small>the letters or words being worked on</small><input id="fFod" placeholder="pots"></label>
+<label>Hints <small>one per line, gentle first</small><textarea id="fHints" rows="3"></textarea></label>
+<label>How it works <small>one step per line, like your notes</small><textarea id="fSteps" rows="6" placeholder="Back = reversal indicator&#10;Reverse POTS = STOP&#10;Definition: Halt!"></textarea></label>
+<label>Added by<input id="fBy" placeholder="Your name"></label>
+<div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><button class="save" type="submit" id="saveBtn">Save to our bank</button><button type="button" class="chip" id="cancelEdit" hidden>Cancel editing</button><span class="msg" id="msg" role="status"></span></div>
+</form>
+<form class="form" id="keyForm" style="margin-top:34px;background:var(--card);padding:16px;border-radius:14px">
+<h3 style="font-size:20px">Save key</h3>
+<p style="margin:0;color:var(--soft)">Anyone can browse the bank. To add, edit or delete, put in the save key once on each phone or laptop – it stays on that device only.</p>
+<div class="row2"><label>Save key<input id="kKey" type="password" autocomplete="off" placeholder="github_pat_…"></label><label>Repo<input id="kRepo" placeholder="username/cryptic-clue-bank"></label></div>
+<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button class="save" type="submit">Save key on this device</button><button type="button" class="chip" id="kForget">Forget key</button><span class="msg" id="kMsg" role="status"></span></div>
+</form>
+</section>
+<p class="status" id="dbStatus">Loading our added clues…</p>
+</main>
+<script>
+// Built-in clue bank. t = clue types, d = definition, i = [indicator word, type], f = fodder,
+// h = three hints (gentle -> strong), s = how-to steps, n = what was fixed/added from the original notes.
+const BUILTIN_CLUES = [
+{c:"I'd returned strict about region",e:"8",a:"DISTRICT",t:["reversal","charade"],d:"region",i:[["returned","reversal"],["about","link"]],f:"I'd + strict",
+h:["Shorten \"I'd\" to two letters first.","The definition is at the very end: 'region'.","Turn I'D round, then add a word that's already sitting in the clue."],
+s:["Definition: 'region' – the answer means a region.","Indicator: 'returned' = reversal. Turn something backwards.","Fodder: I'D. Drop the apostrophe and you get ID. Backwards that's DI.","Next piece: STRICT is sitting right there in the clue – use it as it is.","'about' is just a joining word here (it means 'concerning').","Build it: DI + STRICT = DISTRICT, which is a region."],src:"ours"},
+
+{c:"Bottle of tequila, whiskey chaser, martini – finally the barman might recommend this!",e:"4",a:"TAXI",t:["selector","charade","andlit"],d:"the barman might recommend this! (the whole clue)",i:[["bottle of","selector"],["chaser","position"],["finally","selector"]],f:"tequila, whiskey, martini",
+h:["Three drinks, three letters, plus one more. Think about the outside of a bottle.","Whiskey is a word in the NATO phonetic alphabet. Which letter comes after it?","What would a barman suggest at the end of a heavy night?"],
+s:["'Bottle of tequila' – a bottle holds things on its outside, so take the outside letters of TEQUILA: T and A.","'Whiskey chaser' – WHISKEY is W in the NATO alphabet (Alpha, Bravo… Whiskey, X-ray). The letter that 'chases' (comes right after) W is X.","'Martini – finally' – the last letter of MARTINI is I.","Put them in order: TA + X + I = TAXI.","Definition: the exclamation mark tells us the whole clue works as the definition too – after all those drinks, the barman would finally recommend a TAXI. That's an &lit."],
+n:"Added: the clue ends with '!' and the whole clue is the definition, so it's an &lit.",src:"ours"},
+
+{c:"Imagines having no \"in\" pictures",e:"6",a:"IMAGES",t:["deletion"],d:"pictures",i:[["having no","deletion"]],f:"imagines, in",
+h:["The quotation marks around \"in\" are a big clue.","The definition is the last word: 'pictures'.","Take IN out of IMAGINES."],
+s:["Indicator: 'having no' = removal (deletion). Something gets taken away.","What gets removed: \"in\" – the quote marks show it's the letters I-N.","Fodder: IMAGINES.","Remove IN: IMAG(IN)ES → IMAGES.","Definition: 'pictures'. IMAGES = pictures."],src:"ours"},
+
+{c:"Lose half of harpoons in musical instrument",e:"4",a:"HARP",t:["deletion","selector"],d:"musical instrument",i:[["lose half of","deletion"]],f:"harpoons",
+h:["'Harpoons' has 8 letters and the answer has 4.","The definition is 'musical instrument'.","Keep one half, lose the other."],
+s:["Indicator: 'lose half of' = remove half the letters.","Fodder: HARPOONS (8 letters).","The two halves are HARP and OONS.","Definition: 'musical instrument'. HARP is an instrument, OONS isn't a word.","'in' is just a joining word.","Answer: HARP."],src:"ours"},
+
+{c:"Croupier to go wild in Caribbean island",e:"6,4",a:"PUERTO RICO",t:["anagram"],d:"Caribbean island",i:[["go wild","anagram"]],f:"croupier to",
+h:["'Go wild' means the letters get mixed up.","Count 10 letters next to the indicator.","The definition is a Caribbean island."],
+s:["Indicator: 'go wild' = anagram. Letters get shaken up.","Fodder: CROUPIER TO – exactly 10 letters, matching (6,4).","Mix them up: C R O U P I E R T O → PUERTO RICO.","Definition: 'Caribbean island'.","'in' is just a joining word."],src:"ours"},
+
+{c:"Miner grabs first class kitchen appliance",e:"6",a:"MINCER",t:["container","selector"],d:"kitchen appliance",i:[["grabs","container"],["first","selector"]],f:"miner, class",
+h:["When something 'grabs' something else, it holds it inside.","'First class' gives you one letter.","The definition is 'kitchen appliance'."],
+s:["Indicator: 'grabs' = container. MINER will go around something.","'first class' = first letter of CLASS = C.","Put C inside MINER: MIN + C + ER = MINCER.","Definition: 'kitchen appliance' – a MINCER grinds meat."],src:"ours"},
+
+{c:"Professional sat for artist and popped the question",e:"8",a:"PROPOSED",t:["charade"],d:"popped the question",i:[["and","link"]],f:"professional, sat for artist",
+h:["Swap each part for a short word.","A short word for professional is three letters.","The definition is 'popped the question'."],
+s:["'Professional' = PRO.","'Sat for artist' = POSED (a model poses for an artist).","Join them: PRO + POSED = PROPOSED.","Definition: 'popped the question' = PROPOSED.","'and' just joins the wordplay to the definition."],
+n:"Fixed: this was marked as a double definition, but it's actually a charade (building the answer from pieces) with one definition: 'popped the question'.",src:"ours"},
+
+{c:"Nag to be put in care of bloodshed",e:"7",a:"CARNAGE",t:["container"],d:"bloodshed",i:[["put in","container"]],f:"nag, care",
+h:["Both building blocks are words in the clue.","'Put in' means one word goes inside another.","The definition is the last word."],
+s:["Indicator: 'put in' = container. One word goes inside another.","NAG goes inside CARE: CAR + NAG + E = CARNAGE.","'of' is just a joining word.","Definition: 'bloodshed' = CARNAGE."],src:"ours"},
+
+{c:"Remade coil pot for flight assistant",e:"7",a:"COPILOT",t:["anagram"],d:"flight assistant",i:[["remade","anagram"]],f:"coil pot",
+h:["Something 'remade' has been put back together differently.","Count the letters in 'coil pot'.","Who helps fly a plane?"],
+s:["Indicator: 'remade' = anagram.","Fodder: COIL POT – 7 letters, matching (7).","Rearrange: C O I L P O T → COPILOT.","'for' is a joining word.","Definition: 'flight assistant' = COPILOT."],src:"ours"},
+
+{c:"Cha-cha too much for plain military pastor",e:"8",a:"CHAPLAIN",t:["deletion","charade"],d:"military pastor",i:[["too much","deletion"]],f:"cha-cha, plain",
+h:["CHA-CHA has one CHA too many.","'Plain' is used as it is.","The definition is the last two words."],
+s:["Indicator: 'too much' = there's an extra bit to remove.","Fodder: CHA-CHA. Remove one CHA and you keep CHA.","Add PLAIN (straight from the clue): CHA + PLAIN = CHAPLAIN.","'for' is a joining word.","Definition: 'military pastor' = CHAPLAIN."],src:"ours"},
+
+{c:"Cosset Pam before agent comes back",e:"6",a:"PAMPER",t:["reversal","charade"],d:"cosset",i:[["before","position"],["comes back","reversal"]],f:"Pam, agent",
+h:["The definition is the first word.","A short word for agent is three letters (like a sales ___).","Put PAM first, then the agent backwards."],
+s:["Definition: 'cosset' = PAMPER. You can often get the answer from the definition, then check the wordplay.","'Pam before…' – PAM goes first.","'agent' = REP (a sales rep).","Indicator: 'comes back' = reversal. REP backwards = PER.","Build it: PAM + PER = PAMPER.","Tip: solving first and working out why afterwards is totally fine!"],src:"ours"},
+
+{c:"Chopin more confused by voice projector",e:"10",a:"MICROPHONE",t:["anagram"],d:"voice projector",i:[["confused","anagram"]],f:"Chopin more",
+h:["Something 'confused' is jumbled up.","'Chopin more' has 10 letters.","What makes your voice louder?"],
+s:["Indicator: 'confused' = anagram.","Fodder: CHOPIN MORE – 10 letters.","Rearrange: C H O P I N M O R E → MICROPHONE.","'by' is a joining word.","Definition: 'voice projector' = MICROPHONE."],src:"ours"},
+
+{c:"American lawyer briefly is on podium",e:"4",a:"DAIS",t:["charade","abbreviation"],d:"podium",i:[["briefly","abbreviation"],["on","position"]],f:"American lawyer, is",
+h:["'Briefly' tells you to use a short form or abbreviation.","An American prosecuting lawyer has a two-letter title.","The definition is 'podium'."],
+s:["'American lawyer briefly' – 'briefly' tells us to shorten. A District Attorney = DA.","'is' is used as it is: IS.","'on' just joins them together.","Build it: DA + IS = DAIS.","Definition: 'podium' = DAIS (a raised platform)."],
+n:"Small fix: 'briefly' here means 'use the abbreviation' (DA), rather than chopping a letter off a word.",src:"ours"},
+
+{c:"Medic T-shirt contains royal proclamations",e:"6",a:"EDICTS",t:["hidden"],d:"royal proclamations",i:[["contains","hidden"]],f:"Medic T-shirt",
+h:["The answer is hiding in the words in front of you.","Ignore the hyphen and read the letters straight through.","The definition is 'royal proclamations'."],
+s:["Indicator: 'contains' = hidden word. The answer is sitting inside the clue.","Watch for odd punctuation like the hyphen in T-shirt – it's there to stop you seeing the letters join up.","Read through: m EDIC T S hirt → EDICTS.","Definition: 'royal proclamations' = EDICTS."],src:"ours"},
+
+{c:"Dress hostage and release host for equestrian event",e:"8",a:"DRESSAGE",t:["deletion","charade"],d:"equestrian event",i:[["release","deletion"]],f:"dress, hostage, host",
+h:["'Release host' tells you exactly what to take out.","Which word in the clue has HOST in it?","The definition is a horse-riding event."],
+s:["Indicator: 'release' = deletion. Take HOST out.","HOSTAGE minus HOST = AGE.","DRESS is used as it is.","Build it: DRESS + AGE = DRESSAGE.","Definition: 'equestrian event' = DRESSAGE."],src:"ours"},
+
+{c:"Tim vain about a vital nutrient",e:"7,1",a:"VITAMIN A",t:["anagram","charade"],d:"vital nutrient",i:[["about","anagram"]],f:"Tim vain + a",
+h:["'About' can mean 'scattered about'.","Look at the enumeration (7,1) – the last part is a single letter.","The definition is 'vital nutrient'."],
+s:["Indicator: 'about' = anagram (letters thrown about).","Fodder: TIM VAIN – 7 letters → VITAMIN.","The single letter comes straight from the clue: 'a' = A.","Build it: VITAMIN + A = VITAMIN A.","Definition: 'vital nutrient' = VITAMIN A."],
+n:"Added: the final A comes from the word 'a' in the clue.",src:"ours"},
+
+{c:"Halt! Bring back pots!",e:"4",a:"STOP",t:["reversal"],d:"Halt!",i:[["bring back","reversal"]],f:"pots",
+h:["Read one of the words backwards.","The definition is the first word.","POTS backwards…"],
+s:["Indicator: 'bring back' = reversal.","Fodder: POTS. Backwards = STOP.","Definition: 'Halt!' = STOP."],src:"ours"},
+
+{c:"Skippers' ship gone for fish",e:"6",a:"KIPPER",t:["deletion","abbreviation"],d:"fish",i:[["gone","deletion"]],f:"skippers, ship",
+h:["A ship is often shortened to two letters in crosswords (like the ___ Titanic).","'Gone' means take something away.","The definition is 'fish'."],
+s:["'ship' = SS (steamship, as in the SS Titanic). This is a very common crossword abbreviation.","Indicator: 'gone' = deletion. Take SS away.","Fodder: SKIPPERS. Remove the two S's (S-KIPPER-S) → KIPPER.","'for' is a joining word.","Definition: 'fish' = KIPPER."],
+n:"Fixed: 'ship' isn't a container indicator here – it stands for SS (steamship), which gets deleted from SKIPPERS.",src:"ours"},
+
+{c:"Cheat tempts Che's characters to leave and have a go",e:"7",a:"ATTEMPT",t:["deletion"],d:"have a go",i:[["to leave","deletion"]],f:"cheat tempts, Che's",
+h:["'Characters' means letters.","Find C, H, E and S in the first two words and remove them.","The definition is the last three words."],
+s:["'Che's characters' = the letters C, H, E, S.","Indicator: 'to leave' = deletion. Remove those letters.","Fodder: CHEAT TEMPTS. Take out C, H, E, S → A T T E M P T.","'and' joins the wordplay to the definition.","Definition: 'have a go' = ATTEMPT."],src:"ours"},
+
+{c:"Five Romans take on riotous, crazy musical maestro",e:"8",a:"VIRTUOSO",t:["anagram","abbreviation"],d:"musical maestro",i:[["crazy","anagram"],["take on","position"]],f:"V (five) + riotous",
+h:["How did the Romans write five?","'Crazy' tells you to mix some letters.","The definition is 'musical maestro'."],
+s:["'Five Romans' = V (Roman numeral for 5).","'take on' = add to.","Indicator: 'crazy' = anagram.","Fodder: V + RIOTOUS – 8 letters.","Rearrange V R I O T O U S → VIRTUOSO.","Definition: 'musical maestro' = VIRTUOSO."],src:"ours"},
+
+{c:"Chap at riot is more likely to harbour loyalty to his country",e:"10",a:"PATRIOTISM",t:["hidden"],d:"loyalty to his country",i:[["to harbour","hidden"]],f:"chap at riot is more",
+h:["'Harbour' means to hold or hide.","The answer is hidden inside the first few words.","The definition is 'loyalty to his country'."],
+s:["Indicator: 'harbour' = hidden word.","Read the letters through: chaP AT RIOT IS More → PATRIOTISM.","'is more likely to' helps the sentence read naturally.","Definition: 'loyalty to his country' = PATRIOTISM."],src:"ours"},
+
+{c:"Somehow secure and save",e:"6",a:"RESCUE",t:["anagram"],d:"save",i:[["somehow","anagram"]],f:"secure",
+h:["'Somehow' means 'in some other arrangement'.","Mix up the 6 letters of 'secure'.","The definition is the last word."],
+s:["Indicator: 'somehow' = anagram.","Fodder: SECURE.","Rearrange: S E C U R E → RESCUE.","Definition: 'save' = RESCUE."],src:"ours"},
+
+{c:"Con's robbery at sea is a secret plot",e:"10",a:"CONSPIRACY",t:["charade"],d:"secret plot",i:[["is","link"]],f:"con's, robbery at sea",
+h:["Keep CON'S as it is.","What's robbery at sea called?","The definition is 'secret plot'."],
+s:["CON'S = CONS.","'robbery at sea' = PIRACY.","Join them: CONS + PIRACY = CONSPIRACY.","'is a' links the wordplay to the definition.","Definition: 'secret plot' = CONSPIRACY."],src:"ours"},
+
+{c:"Got opals roundabout the upright on sports field",e:"8",a:"GOALPOST",t:["anagram"],d:"the upright on sports field",i:[["roundabout","anagram"]],f:"got opals",
+h:["A roundabout goes round and round, mixing things up.","'Got opals' has 8 letters.","What's upright on a football pitch?"],
+s:["Indicator: 'roundabout' = anagram.","Fodder: GOT OPALS – 8 letters.","Rearrange: G O T O P A L S → GOALPOST.","Definition: 'the upright on sports field' = GOALPOST."],src:"ours"},
+
+{c:"Introductions lead to job opportunities",e:"8",a:"OPENINGS",t:["double"],d:"introductions / job opportunities",i:[["lead to","link"]],f:"none",
+h:["No wordplay here – just two meanings.","One word can mean both 'introductions' and 'job opportunities'.","Think of the start of a play or book."],
+s:["This is a double definition – two separate definitions of the same word, joined by 'lead to'.","Definition 1: 'introductions' = OPENINGS (the opening of a story).","Definition 2: 'job opportunities' = OPENINGS (job openings).","Answer: OPENINGS.","Tip: if you can't find any indicators, check whether the clue splits into two halves that each mean the answer."],
+n:"Filled in: the notes said 'only got this at the end' – it's a straight double definition.",src:"ours"},
+
+{c:"Reveals how the United Nations throws its hand in",e:"7",a:"UNFOLDS",t:["charade","abbreviation"],d:"reveals",i:[],f:"United Nations, throws its hand in",
+h:["The United Nations shortens to two letters.","In poker, what do you do when you throw your hand in?","The definition is the first word."],
+s:["'United Nations' = UN.","'throws its hand in' (in poker) = FOLDS.","Join them: UN + FOLDS = UNFOLDS.","Definition: 'reveals' = UNFOLDS (a story unfolds)."],src:"ours"},
+
+{c:"\"Dare who to get a coiffure?\" Ask Spooner!",e:"6",a:"HAIRDO",t:["spoonerism"],d:"coiffure",i:[["ask Spooner","spoonerism"]],f:"dare who",
+h:["Reverend Spooner famously swapped the first sounds of words.","Swap the starting sounds of 'dare' and 'who'.","The definition is 'coiffure' (a hairstyle)."],
+s:["Indicator: 'Spooner' = spoonerism. Swap the first sounds of two words.","Fodder: DARE WHO.","Swap D and H sounds: DARE WHO → HAIR DO.","Definition: 'coiffure' = HAIRDO."],src:"ours"},
+
+{c:"Favour shown by each round umpire",e:"6",a:"PREFER",t:["container","charade"],d:"favour",i:[["round","container"]],f:"each, umpire",
+h:["A three-letter word for 'each' (as in 'miles ___ hour').","A short word for umpire is three letters.","One of those goes round the other."],
+s:["Definition: 'favour' = PREFER.","'shown by' is a joining phrase.","'each' = PER (as in £5 per person).","'umpire' = REF (short for referee).","Indicator: 'round' = container. PER goes round REF.","Build it: P + REF + ER = PREFER."],
+n:"Filled in: the notes weren't sure how this worked. It's PER (each) wrapped round REF (umpire).",src:"ours"},
+
+{c:"Wipe over the odd drum set",e:"4",a:"DUST",t:["selector"],d:"wipe over",i:[["the odd","selector"]],f:"drum set",
+h:["'Odd' means take every other letter.","Use the 1st, 3rd, 5th and 7th letters.","The definition is 'wipe over'."],
+s:["Indicator: 'the odd' = take the odd-numbered letters.","Fodder: DRUM SET → D r U m S e T.","Odd letters: D, U, S, T = DUST.","Definition: 'wipe over' = DUST."],src:"ours"},
+
+{c:"Unimportant person lacks physique",e:"6",a:"NOBODY",t:["double"],d:"unimportant person / lacks physique",i:[],f:"none",
+h:["Read the second half very literally.","If you have no physique, you have 'no ___'.","Two meanings, one word."],
+s:["Double definition – two meanings of the same answer.","Definition 1: 'unimportant person' = a NOBODY.","Definition 2: 'lacks physique' = has NO BODY.","Answer: NOBODY."],src:"ours"},
+
+{c:"Chart course, and see Mother sulk",e:"3,3",a:"MAP OUT",t:["charade"],d:"chart course",i:[["and see","link"]],f:"mother, sulk",
+h:["A two-letter word for mother.","A four-letter word for sulk (what you do with your lips).","The definition is the first two words."],
+s:["Definition: 'chart course' = MAP OUT.","'and see' links the definition to the wordplay.","'Mother' = MA.","'sulk' = POUT.","Join them: MA + POUT = MAPOUT → MAP OUT."],
+n:"Fixed: this is one definition plus a charade (MA + POUT), rather than a double definition.",src:"ours"},
+
+{c:"Submitted the portrait when informed about the situation",e:"3,2,3,7",a:"PUT IN THE PICTURE",t:["double"],d:"submitted the portrait / informed about the situation",i:[["when","link"]],f:"none",
+h:["Read the first part very literally.","If you submitted a portrait, you might have ___ it in a gallery.","It's a common phrase meaning 'told what's going on'."],
+s:["Double definition joined by 'when'.","Definition 1 (literal): 'submitted the portrait' = PUT IN THE PICTURE.","Definition 2 (phrase): 'informed about the situation' = PUT IN THE PICTURE.","Answer: PUT IN THE PICTURE."],src:"ours"},
+
+{c:"Ken has become upset serving a Martini, according to Bond",e:"6",a:"SHAKEN",t:["anagram"],d:"serving a Martini, according to Bond",i:[["become upset","anagram"]],f:"Ken has",
+h:["'Upset' means the letters get knocked over.","'Ken has' has 6 letters.","How does James Bond like his Martini?"],
+s:["Indicator: 'become upset' = anagram.","Fodder: KEN HAS – 6 letters.","Rearrange: K E N H A S → SHAKEN.","Definition: 'serving a Martini, according to Bond' = SHAKEN (not stirred)."],
+n:"Filled in: the wordplay is an anagram of KEN HAS, with 'become upset' as the indicator.",src:"ours"},
+
+{c:"Cross middle of Australia with poetry",e:"8",a:"TRAVERSE",t:["selector","charade"],d:"cross",i:[["middle of","selector"],["with","position"]],f:"Australia, poetry",
+h:["Australia has 9 letters. Take the middle three.","A word for poetry is five letters.","The definition is the first word."],
+s:["Definition: 'cross' = TRAVERSE.","Indicator: 'middle of' = take the middle letters. AUS TRA LIA → TRA.","'with' = put next to.","'poetry' = VERSE.","Build it: TRA + VERSE = TRAVERSE."],src:"ours"},
+
+{c:"A way of seeing that's agreeable i2i",e:"3,2,3",a:"EYE TO EYE",t:["homophone","rebus"],d:"a way of seeing that's agreeable",i:[],f:"i2i",
+h:["Say 'i2i' out loud.","The '2' is a sound, not a number.","If you agree with someone, you see ___ to ___ with them."],
+s:["'i2i' read aloud sounds like 'eye to eye'.","Definition: 'a way of seeing that's agreeable' – when you agree, you see EYE TO EYE.","Answer: EYE TO EYE."],src:"ours"},
+
+{c:"Quantity of a hill",e:"6",a:"AMOUNT",t:["charade"],d:"quantity",i:[["of","link"]],f:"a, hill",
+h:["Keep 'a' as it is.","A short word for hill is five letters.","The definition is the first word."],
+s:["Definition: 'quantity' = AMOUNT.","'of' is a joining word.","'a' = A.","'hill' = MOUNT.","Build it: A + MOUNT = AMOUNT."],
+n:"Fixed: this is a charade (A + MOUNT) with one definition, rather than a double definition.",src:"ours"},
+
+{c:"Shut the first cupboard",e:"6",a:"CLOSET",t:["charade","selector"],d:"cupboard",i:[["first","selector"]],f:"shut, the",
+h:["A five-letter word for shut.","'The first' gives you one letter.","The definition is the last word."],
+s:["'Shut' = CLOSE.","'the first' = first letter of THE = T.","Build it: CLOSE + T = CLOSET.","Definition: 'cupboard' = CLOSET."],src:"ours"},
+
+{c:"Undoing soft feathers before autumn",e:"8",a:"DOWNFALL",t:["charade"],d:"undoing",i:[["before","position"]],f:"soft feathers, autumn",
+h:["Soft feathers in a duvet are called ___.","What do Americans call autumn?","The definition is the first word."],
+s:["Definition: 'undoing' = DOWNFALL.","'soft feathers' = DOWN.","'before' = goes in front.","'autumn' = FALL.","Build it: DOWN + FALL = DOWNFALL."],src:"ours"},
+
+{c:"Mimics and leaves runway",e:"5,3",a:"TAKES OFF",t:["double"],d:"mimics / leaves runway",i:[["and","link"]],f:"none",
+h:["Two meanings joined by 'and'.","A comedian ___ ___ a celebrity.","What does a plane do on a runway?"],
+s:["Double definition joined by 'and'.","Definition 1: 'mimics' = TAKES OFF (does an impression).","Definition 2: 'leaves runway' = TAKES OFF.","Answer: TAKES OFF."],src:"ours"},
+
+{c:"Put on end for improvement",e:"6",a:"UPTURN",t:["double"],d:"put on end / improvement",i:[["for","link"]],f:"none",
+h:["Two meanings joined by 'for'.","If you stand something on its end, you ___ it.","An improvement in sales is an ___."],
+s:["Double definition joined by 'for'.","Definition 1: 'put on end' = UPTURN (turn upside down / stand on end).","Definition 2: 'improvement' = UPTURN.","Answer: UPTURN."],src:"ours"},
+
+{c:"Plucky, determined and equal competitor of tennis",e:"4,3,3,5",a:"GAME SET AND MATCH",t:["charade"],d:"of tennis (what's said at the end of a match)",i:[],f:"plucky, determined, and, equal competitor",
+h:["Swap each word for a short synonym.","A plucky person is ___ for anything.","Tennis brings it all together."],
+s:["'Plucky' = GAME (up for anything).","'determined' = SET (set on doing something).","'and' = AND, used as it is.","'equal competitor' = MATCH (a worthy match).","Put them in order: GAME + SET + AND + MATCH.","Definition: '…of tennis' – the phrase said when a tennis match is won."],src:"ours"},
+
+{c:"Guarantee censured for losing CD",e:"6",a:"ENSURE",t:["deletion"],d:"guarantee",i:[["losing","deletion"]],f:"censured, CD",
+h:["The capital letters CD tell you what to remove.","Find C and D in 'censured'.","The definition is the first word."],
+s:["Definition: 'guarantee' = ENSURE.","Indicator: 'losing' = deletion.","Fodder: CENSURED. Remove C and D → ENSURE.","'for' is a joining word."],src:"ours"},
+
+{c:"Nuthead calls himself army officer",e:"6",a:"KERNEL",t:["homophone"],d:"nut-head",i:[["calls himself","homophone"]],f:"army officer",
+h:["'Calls' is about how something sounds.","Which army officer's rank is pronounced strangely?","The inside (head) of a nut is called a ___."],
+s:["Definition: 'nuthead' = KERNEL (the main part of a nut).","Indicator: 'calls himself' = homophone (sounds like).","'army officer' = COLONEL, which is pronounced 'kernel'.","Answer: KERNEL."],src:"ours"},
+
+{c:"Any thug could be mischievous",e:"7",a:"NAUGHTY",t:["anagram"],d:"mischievous",i:[["could be","anagram"]],f:"any thug",
+h:["'Could be' means 'could be rearranged into'.","'Any thug' has 7 letters.","The definition is the last word."],
+s:["Indicator: 'could be' = anagram.","Fodder: ANY THUG – 7 letters.","Rearrange: A N Y T H U G → NAUGHTY.","Definition: 'mischievous' = NAUGHTY."],src:"ours"},
+
+{c:"Little brother is knucklehead, but lively and quick",e:"5",a:"BRISK",t:["charade","abbreviation","selector"],d:"lively and quick",i:[["little","abbreviation"],["head","selector"]],f:"brother, is, knuckle",
+h:["'Little brother' = a short form of brother.","'Knucklehead' – the head of 'knuckle'.","The definition is 'lively and quick'."],
+s:["'Little brother' = BR (the abbreviation for brother).","'is' = IS.","'knucklehead' = the head (first letter) of KNUCKLE = K.","Build it: BR + IS + K = BRISK.","'but' joins the wordplay to the definition.","Definition: 'lively and quick' = BRISK."],
+n:"Clarified: 'knucklehead' gives the first letter of KNUCKLE, which is K.",src:"ours"},
+
+{c:"Dee hangs around tent looking for cordial relationships",e:"7",a:"DETENTE",t:["container"],d:"cordial relationships",i:[["hangs around","container"]],f:"Dee, tent",
+h:["Both building blocks are in the clue.","'Around' means one word wraps the other.","The definition is the last two words."],
+s:["Indicator: 'hangs around' = container. DEE goes around TENT.","DE + TENT + E = DETENTE.","'looking for' is a joining phrase.","Definition: 'cordial relationships' = DETENTE (easing of tension between countries)."],src:"ours"},
+
+{c:"Alley barber mentioned in Arabian Nights",e:"3,4",a:"ALI BABA",t:["homophone"],d:"in Arabian Nights",i:[["mentioned","homophone"]],f:"alley barber",
+h:["'Mentioned' means 'said out loud'.","Say 'alley barber' with a strong accent.","Think of a famous character with forty thieves."],
+s:["Indicator: 'mentioned' = homophone.","Fodder: ALLEY BARBER, said aloud, sounds like ALI BABA.","Definition: 'in Arabian Nights' – ALI BABA is a character from the stories."],src:"ours"},
+
+{c:"Part of front, hero of high spot where fiddler spends some time",e:"2,3,4",a:"ON THE ROOF",t:["hidden"],d:"high spot where fiddler spends some time",i:[["part of","hidden"]],f:"front, hero of",
+h:["'Part of' means the answer is hidden inside.","Read across 'front, hero of'.","Think of the musical Fiddler ___ ___ ___."],
+s:["Indicator: 'part of' = hidden word.","Read through: fr ONT HERO OF → ONTHEROOF = ON THE ROOF.","Definition: 'high spot where fiddler spends some time' – Fiddler on the Roof."],src:"ours"},
+
+{c:"Hands over to authorities and goes to bed",e:"5,2",a:"TURNS IN",t:["double"],d:"hands over to authorities / goes to bed",i:[["and","link"]],f:"none",
+h:["Two meanings joined by 'and'.","A criminal's friend ___ ___ them to the police.","Going to bed early is ___ ___ early."],
+s:["Double definition joined by 'and'.","Definition 1: 'hands over to authorities' = TURNS IN.","Definition 2: 'goes to bed' = TURNS IN.","Answer: TURNS IN."],src:"ours"},
+
+{c:"Apparently sent a hub",e:"6",a:"CENTRE",t:["homophone"],d:"hub",i:[["apparently","homophone"]],f:"sent a",
+h:["Say 'sent a' out loud.","The definition is the last word.","The middle of something."],
+s:["Indicator: 'apparently' = it sounds like (homophone).","Fodder: SENT A, said aloud, sounds like CENTRE.","Definition: 'hub' = CENTRE."],src:"ours"},
+
+{c:"Lets seats out? How vulgar!",e:"9",a:"TASTELESS",t:["anagram"],d:"How vulgar!",i:[["out","anagram"]],f:"lets seats",
+h:["'Out' can mean 'in a mess / out of place'.","'Lets seats' has 9 letters.","The definition is 'vulgar'."],
+s:["Indicator: 'out' = anagram.","Fodder: LETS SEATS – 9 letters.","Rearrange: L E T S S E A T S → TASTELESS.","Definition: 'How vulgar!' = TASTELESS."],src:"ours"},
+
+{c:"Ale keg seen about a fluid spill",e:"7",a:"LEAKAGE",t:["anagram"],d:"fluid spill",i:[["seen about","anagram"]],f:"ale keg + a",
+h:["'About' can mean 'scattered around'.","'Ale keg' is 6 letters – you need one more from the clue.","The definition is 'fluid spill'."],
+s:["Indicator: 'seen about' = anagram.","Fodder: ALE KEG + A – 7 letters (the A comes from the word 'a').","Rearrange: A L E K E G A → LEAKAGE.","Definition: 'fluid spill' = LEAKAGE."],
+n:"Added: the extra A comes from 'a' in the clue – ALE KEG alone is only 6 letters.",src:"ours"},
+
+{c:"A couple of elks sound unduly pricey",e:"3,4",a:"TOO DEAR",t:["homophone"],d:"unduly pricey",i:[["sound","homophone"]],f:"a couple of elks",
+h:["'Sound' means 'sounds like'.","A couple = two. An elk is a kind of ___.","If something's too expensive, it's ___ ___."],
+s:["'A couple of elks' = TWO DEER.","Indicator: 'sound' = homophone.","TWO DEER sounds like TOO DEAR.","Definition: 'unduly pricey' = TOO DEAR."],src:"ours"},
+
+{c:"Foot the bill with small change, ay Fred?",e:"6",a:"DEFRAY",t:["anagram"],d:"foot the bill",i:[["change","anagram"]],f:"ay Fred",
+h:["'Change' means mix the letters up.","'Ay Fred' has 6 letters.","The definition is 'foot the bill'."],
+s:["Definition: 'foot the bill' = DEFRAY (to pay costs).","Indicator: 'change' = anagram ('with small' helps the sentence read naturally).","Fodder: AY FRED – 6 letters.","Rearrange: A Y F R E D → DEFRAY."],src:"ours"},
+
+{c:"Aspiring to sound like a timber buzzer",e:"5-2",a:"WOULD-BE",t:["homophone","charade"],d:"aspiring",i:[["sound like","homophone"]],f:"timber, buzzer",
+h:["'Sound like' means homophone.","Timber = wood. What buzzes?","The definition is 'aspiring'."],
+s:["Definition: 'aspiring' = WOULD-BE (a would-be actor).","Indicator: 'to sound like' = homophone.","'timber' = WOOD, 'buzzer' = BEE.","WOOD BEE sounds like WOULD-BE."],src:"ours"},
+
+{c:"Poetic and logical. Why are letters substituting? Oh gee!",e:"7",a:"LYRICAL",t:["swap","homophone"],d:"poetic",i:[["substituting","swap"]],f:"logical, why are, oh gee",
+h:["Say 'why are' and 'oh gee' out loud – they're letters.","Start from the word LOGICAL.","The definition is the first word."],
+s:["Definition: 'poetic' = LYRICAL.","Start with LOGICAL (it's right there in the clue).","'Why are' sounds like Y R. 'Oh gee' sounds like O G.","Indicator: 'substituting' = swap letters.","Put Y R where O G is: L(OG)ICAL → L(YR)ICAL = LYRICAL."],
+n:"Fixed the wording: the letters Y and R go in place of O and G (LOGICAL → LYRICAL).",src:"ours"},
+
+{c:"Never the Huck Finn creator shall meet",e:"5",a:"TWAIN",t:["double"],d:"Huck Finn creator / never the ___ shall meet",i:[],f:"none",
+h:["Who wrote The Adventures of Huckleberry Finn?","Finish the saying: 'Never the ___ shall meet'.","One word fits both."],
+s:["Two definitions overlap here.","'Huck Finn creator' = Mark TWAIN.","'Never the ___ shall meet' is a saying – the missing word is TWAIN.","Answer: TWAIN."],src:"ours"},
+
+{c:"Type of knife backstabbing Caesar – 'Et tu, Brute?'",e:"6",a:"BUTTER",t:["hidden","reversal"],d:"type of knife",i:[["backstabbing","reversal"]],f:"Caesar et tu Brute",
+h:["Lots of punctuation often means a hidden word.","'Back' in 'backstabbing' says read it backwards.","The answer is a kind of knife you'd use at breakfast."],
+s:["Definition: 'type of knife' = BUTTER (knife).","Indicator: 'backstabbing' = reversal (and it's stabbing in, so the word is hidden).","Write the letters out: CAESARETTUBRUTE.","Backwards: ETURBUTTERASEAC – BUTTER is hiding in the middle.","Answer: BUTTER."],
+n:"Added the answer (BUTTER) – it was missing a heading in the notes.",src:"ours"},
+
+// ---- Original examples for techniques that weren't in the notes ----
+{c:"Originally, catching only lazy deer – that's frosty",e:"4",a:"COLD",t:["selector"],d:"frosty",i:[["originally","selector"]],f:"catching only lazy deer",
+h:["'Originally' points at the start of words.","Take the first letter of four words in a row.","The definition is 'frosty'."],
+s:["Indicator: 'originally' = take first letters.","Fodder: Catching Only Lazy Deer.","First letters: C, O, L, D = COLD.","Definition: 'frosty' = COLD."],src:"example"},
+
+{c:"French 'the' and 'my' make a sour fruit",e:"5",a:"LEMON",t:["translation","charade"],d:"sour fruit",i:[["French","translation"]],f:"the, my",
+h:["Translate two little words into French.","'The' in French is LE.","The definition is 'sour fruit'."],
+s:["Indicator: 'French' = translation.","'the' in French = LE.","'my' in French = MON.","Build it: LE + MON = LEMON.","Definition: 'sour fruit' = LEMON."],src:"example"},
+
+{c:"Doughnut-shaped letter between Delta and Golf makes a pet",e:"3",a:"DOG",t:["homoglyph","abbreviation"],d:"pet",i:[["-shaped","homoglyph"],["between","position"]],f:"doughnut, Delta, Golf",
+h:["Which letter looks like a doughnut?","Delta and Golf are NATO alphabet words.","The definition is the last word."],
+s:["Indicator: '-shaped' = homoglyph (a letter that looks like something).","A doughnut looks like the letter O.","'Delta' = D and 'Golf' = G (NATO alphabet).","'between' = put the O in the middle: D + O + G = DOG.","Definition: 'pet' = DOG."],src:"example"},
+
+{c:"Messy, dirty room where students sleep!",e:"9",a:"DORMITORY",t:["anagram","andlit"],d:"the whole clue",i:[["messy","anagram"]],f:"dirty room",
+h:["The '!' hints that the whole clue is the definition too.","'Messy' mixes up the next two words.","Where do students sleep at boarding school?"],
+s:["Indicator: 'messy' = anagram.","Fodder: DIRTY ROOM – 9 letters.","Rearrange: D I R T Y R O O M → DORMITORY.","Definition: the whole clue – a messy, dirty room where students sleep is a (typical!) DORMITORY. That's an &lit."],src:"example"},
+
+{c:"HIJKLMNO",e:"5",a:"WATER",t:["rebus"],d:"(the clue is the effect)",i:[],f:"HIJKLMNO",
+h:["There's no sentence – just a strange row of letters.","Which letter does it start and end with?","Say what you see: H to O."],
+s:["This is a rebus – the answer describes what you can see.","The letters run from H to O.","'H to O' = H2O = WATER.","A famous classic clue, and a great one for practising 'say what you see'."],src:"example"}
+];
+// Technique guide + indicator word bank, grouped by clue type.
+const MC = "https://www.minutecryptic.com/course/";
+const TYPES = [
+{k:"anagram",name:"Anagram",emoji:"🔀",col:"#f2c94c",lesson:MC+"letterplay/anagrams/1",
+what:"Take some letters from the clue and mix them up to make a new word.",
+spot:["Look for words about movement, change, mess or madness.","The fodder must sit right next to the indicator and have exactly the right number of letters – count them!","If the clue has a funny name or odd phrase (\"ay Fred\", \"Tim vain\"), it's often anagram fodder."],
+words:["about","abroad","adapted","adjusted","all over","altered","amiss","anew","arranged","astray","at sea","awful","awkward","bad","badly","battered","become upset","bent","blend","broken","bust","changed","change","chaotic","confused","converted","cooked","could be","crazy","crooked","damaged","dancing","deranged","destroyed","disorderly","disturbed","doctored","doing gymnastics","drunk","exploded","fancy","fixed","fluid","free","fresh","funny","go wild","gone wrong","in a mess","jumbled","mad","made","maybe","messy","mixed","modified","monkey with","moving","new","novel","off","out","perhaps","poor","possibly","recast","remade","reorganised","repaired","riotous","rough","roundabout","ruined","scrambled","seen about","shaken","shuffled","somehow","sort of","stirred","strange","tampering with","tangled","throwing","twisted","unravel","unusual","upset","wild","wrong"]},
+
+{k:"hidden",name:"Hidden word",emoji:"🔍",col:"#9bd3ae",lesson:MC+"letterplay/hiddens/1",
+what:"The answer is sitting inside the clue, letters in the right order, spread across words.",
+spot:["Odd punctuation (hyphens, quotes, dashes) is often there to hide the join.","Look for words that mean hold, hide, show or 'some of'.","Run your finger along the letters, ignoring spaces."],
+words:["a bit of","absorbed","among","buried in","capturing","carried by","conceals","contains","displays","features","from","harbour","harbours","held by","hides","holds","housed in","in","in part","inside","part of","partly","reveals","sample","selection","some","taken from","within"]},
+
+{k:"reversal",name:"Reversal",emoji:"↩️",col:"#bfa6f2",lesson:MC+"letterplay/reversals/1",
+what:"Read some letters backwards.",
+spot:["Look for words meaning back, return or turn.","Often teams up with a hidden word or a substitution (REP → PER).","In 'down' clues you'll see 'up', 'rising' or 'lifted', because the word goes upwards."],
+words:["around","back","backstabbing","boomerangs","bring back","circulating","comes back","from the east","going west","in retreat","lifted (down)","mirror","overturned","raising (down)","recalled","reflected","retiring","retro","return","returned","reversed","rising (down)","rolling","round","sent back","turned","twist","up (down)"]},
+
+{k:"selector",name:"Selector (picking letters)",emoji:"✂️",col:"#f6a5a5",lesson:MC+"letterplay/selectors/1",
+what:"Pick out certain letters from a word by their position – first, last, middle, outside, or every other letter.",
+spot:["If a word suggests a position (head, end, heart, edges), it's probably a selector.","'First class' = C, 'the first' = T, 'martini finally' = I.","Odd/even means take alternate letters."],
+groups:{"First letter":["at first","beginning to","chief","first","front","head","heads","initially","leader","leaders","opening","originally","primarily","starts","top"],
+"Last letter":["at last","back of","bottom","closing","end","ends","finally","last","tail","ultimately"],
+"Middle letter(s)":["centre","core","guts","heart","middle","middle of"],
+"Outside letters":["borders","bottle of","case","coat","edges","extremely","extremes","limits","outskirts","shell","sides"],
+"Every other letter":["alternate","even","evenly","every other","occasionally","odd","oddly","regularly","the odd"],
+"Part of a word":["half of","lose half of"]}},
+
+{k:"container",name:"Container (one inside another)",emoji:"📦",col:"#8ec5ff",lesson:MC+"wordplay/containers/1",
+what:"Put one piece inside another, like NAG inside CARE = CARNAGE.",
+spot:["Two kinds: 'A in B' (going inside) and 'B around A' (wrapping round).","The pieces can be words from the clue, synonyms, or single letters.","If the word holds or grabs something, it's wrapping round it."],
+groups:{"Goes inside":["entering","in","inside","interrupts","into","jumps into","put in","swallowed by","eaten by","within"],
+"Wraps around":["about","absorbs","around","captures","catches","consumes","contains","embracing","grabs","grabbing","hangs around","holds","hugging","keeps","outside","packed with","round","swallows","wearing"]}},
+
+{k:"deletion",name:"Deletion (taking away)",emoji:"➖",col:"#f7b77a",lesson:MC+"wordplay/deletions/1",
+what:"Remove letters or a word from part of the clue.",
+spot:["Look for words about losing, leaving, cutting or being without.","Some indicators tell you exactly what goes: headless (first letter), endless / curtailed (last letter), heartless (middle), faceless.","Capital letters or quotes often show exactly what to remove (CD, \"in\")."],
+groups:{"Remove something":["cut","ditching","drops","forgotten by","gave up","gone","having no","lacking","leaves","leaving","leaks out of","lose","loses","losing","minus","missing","no","release","removed","to leave","too much","without"],
+"Tells you which letter":["beheaded (first)","briefly (last)","curtailed (last)","endless (last)","faceless (first)","gutted (middle)","headless (first)","heartless (middle)","short (last)","topless (first)","unfinished (last)"]}},
+
+{k:"homophone",name:"Homophone (sounds like)",emoji:"👂",col:"#7fd6d6",lesson:MC+"wordplay/homophones/1",
+what:"Swap a word for one that sounds the same (COLONEL → KERNEL).",
+spot:["Look for words about speaking, hearing or broadcasting.","Usually you say a synonym out loud, not the word itself (two deer → too dear).","Accents vary – 'very similar' is usually good enough."],
+words:["according to listeners","aloud","announced","apparently","audition","broadcast","by phone","calls himself","heard","mentioned","on the radio","out loud","outspoken","reported","reportedly","said","say","so to speak","sound","sound like","sounds like","spoken","utterly","vocal","we hear"]},
+
+{k:"charade",name:"Charade (building blocks)",emoji:"🧱",col:"#d6c3a5",lesson:MC+"wordplay/synonyms/1",
+what:"Build the answer piece by piece, swapping words for synonyms and joining them up (PRO + POSED = PROPOSED).",
+spot:["There may be no 'mixing' indicator at all – just words that each stand for a chunk.","Little joining words tell you the order: before, after, with, on, takes.","Try splitting the answer into chunks once you have a few letters."],
+groups:{"Order / joining words":["after","ahead of","and","before","behind","beside","by","follows","following","gets","has","joins","leads","meets","next to","on","plus","take on","takes","with"]}},
+
+{k:"abbreviation",name:"Abbreviations & symbols",emoji:"🔤",col:"#c9d36a",lesson:MC+"wordplay/symbols/1",
+what:"Some words get swapped for a letter or two. These come up again and again – it's worth learning them.",
+spot:["Numbers → Roman numerals (five = V, ten = X). Zero or anything round → O.","NATO alphabet words → their letter (Whiskey = W, Delta = D).","'Little', 'briefly' or 'short' can mean use an abbreviation."],
+pairs:[["Five / five Romans","V"],["Ten","X"],["One","I or A"],["Zero / ring / love (tennis) / round","O"],["Whiskey, Delta, Golf… (NATO)","W, D, G…"],["North / South / East / West","N S E W"],["Second / minute / hour","S M H"],["Female / male","F M"],["Page","P"],["Ship (steamship)","SS"],["United Nations","UN"],["American lawyer","DA"],["Brother (little brother)","BR"],["Agent","REP or SPY"],["Each","PER or EA"],["Umpire","REF"],["Mother","MA or MUM"],["Father","PA"],["Sailor","AB or TAR"],["Doctor","DR, MO or GP"],["Artist","RA"],["Church","CH or CE"],["King","K or R"],["Queen","Q, R or ER"],["River","R"],["Soldier","GI"],["Quiet","P or SH"],["Loud","F"],["Gold","OR or AU"],["Silver","AG"],["Professional","PRO"],["Note (music)","A–G, DO, RE, MI…"],["Family","KIN"]]},
+
+{k:"double",name:"Double definition",emoji:"⚖️",col:"#a9b8f5",lesson:MC+"weirdplay/double-definitions/1",
+what:"Two separate meanings of the same word, side by side. No wordplay at all.",
+spot:["If you can't find any indicators, try splitting the clue into two halves.","Each half should mean the answer on its own.","Short clues (2–4 words) are often double definitions."],
+words:["(no indicator – look for two meanings)","and","for","lead to","when"]},
+
+{k:"andlit",name:"&lit (all-in-one)",emoji:"❗",col:"#f5a3d0",lesson:MC+"weirdplay/and-lits/1",
+what:"The whole clue is the wordplay AND the whole clue is the definition at the same time.",
+spot:["Often ends with an exclamation mark '!'.","If the whole clue reads like one complete idea, it might be an &lit.","Solve the wordplay as normal, then reread the whole clue as the definition."],
+words:["! at the end of the clue"]},
+
+{k:"rebus",name:"Rebus (say what you see)",emoji:"🖼️",col:"#e0c3f0",lesson:MC+"weirdplay/rebuses/1",
+what:"The clue shows you the effect of some wordplay. Describe what you see and that's the answer.",
+spot:["Something looks strange: odd letters, blanks, gaps, numbers.","The answer is longer than the clue.","Say out loud what's happening to the text."],
+words:["strange spelling","missing letters / blanks","numbers used as words (2 = to)","answer longer than clue"]},
+
+{k:"homoglyph",name:"Homoglyph (looks like)",emoji:"👁️",col:"#b4e1a0",lesson:MC+"weirdplay/homoglyphs/1",
+what:"A thing that looks like a letter can stand in for it (a ring or egg = O, a hook = J, a lightning bolt = Z).",
+spot:["It's the 'looks like' version of a homophone's 'sounds like'.","Look for words about shape or sight."],
+words:["-shaped","appears","by the look of it","looks like","seen as","shaped like","to the eye","visibly"]},
+
+{k:"translation",name:"Translation",emoji:"🌍",col:"#ffd59e",lesson:MC+"weirdplay/translation/1",
+what:"Translate a very common little word into another language (the French → LE, Spanish and → Y, one in Berlin → EIN). Text-speak counts too (you → U).",
+spot:["Look for countries, cities, nationalities or famous places.","The words are always simple: the, a, and, yes, no, one, my.","Texting, messaging or posting online hints at text-speak."],
+words:["French","in Paris","Spanish","in Madrid","German","in Berlin","Italian","Scot's","abroad","foreign","overseas","texting","messaged","DM'd","on X"]},
+
+{k:"spoonerism",name:"Spoonerism",emoji:"🥄",col:"#ffb3a7",lesson:null,
+what:"Swap the starting sounds of two words (dare who → hair do).",
+spot:["Always mentions Spooner (a vicar famous for mixing up his words)."],
+words:["ask Spooner","according to Spooner","Spooner","Spooner's"]},
+
+{k:"swap",name:"Letter swap",emoji:"🔁",col:"#cfd8dc",lesson:null,
+what:"Take a word and replace some of its letters with others.",
+spot:["Look for words about replacing, swapping or substituting.","The new letters are often given as sounds (why are = YR, oh gee = OG)."],
+words:["changing","for","in place of","instead of","replacing","substituting","swapping"]},
+
+{k:"link",name:"Link words",emoji:"🔗",col:"#e6e6e6",lesson:MC+"letterplay/basics/1",
+what:"Little words that join the definition to the wordplay. They don't do anything – just help the sentence read naturally.",
+spot:["Remember the definition is always at the very start or very end of the clue.","Words in between often just glue the two halves together.","A '?' means the definition is playful or a bit of a stretch."],
+words:["and","as","could be","for","from","gives","in","is","leads to","looking for","makes","of","shown by","to get","when","with"]}
+];
+
+// One-page basics, in plain words.
+const BASICS = [
+["Two halves","Every clue has a DEFINITION (a normal meaning of the answer) and WORDPLAY (instructions for building it). The definition is always at the very start or the very end."],
+["Fodder","The raw material – the letters or words the wordplay works on."],
+["Indicator","The word that tells you what to do with the fodder: mix it, hide it, reverse it, remove it…"],
+["Surface","The sentence the clue pretends to be. Ignore it! 'Croupier to go wild' isn't about a casino."],
+["Enumeration","The numbers in brackets. (6,4) means two words: 6 letters then 4."],
+["How to start","1) Find the definition at one end. 2) Look for an indicator. 3) Find fodder next to it with the right number of letters. 4) Check the answer means the definition."],
+["Hints are fine","Good solvers use hints – it's how you learn. Getting the answer first and working out why afterwards is totally normal."]
+];
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const T=Object.fromEntries(TYPES.map(t=>[t.k,t]));
+T.position={k:"position",name:"Position / joining",col:"#d6c3a5"};
+const typeName=k=>(T[k]||{name:k}).name, typeCol=k=>(T[k]||{col:"#ddd"}).col;
+const tagHTML=k=>`<span class="tag" style="background:${typeCol(k)}">${esc(typeName(k))}</span>`;
+
+let added=[], addedInds=[], db=null, editingId=null;
+const state={q:"",types:new Set(),hideTypes:true,open:{}};
+try{const s=JSON.parse(localStorage.getItem("cb-ui")||"{}");if(typeof s.hideTypes==="boolean")state.hideTypes=s.hideTypes;if(s.by)$("fBy").value=s.by}catch(e){}
+const saveUI=()=>{try{localStorage.setItem("cb-ui",JSON.stringify({hideTypes:state.hideTypes,by:$("fBy").value}))}catch(e){}};
+
+const allClues=()=>[...added.map(c=>({...c,src:"added"})).sort((a,b)=>(b.date||"").localeCompare(a.date||"")),...BUILTIN_CLUES.map((c,n)=>({...c,id:"b"+n}))];
+
+/* ---------- highlighting ---------- */
+function marked(c,show){
+  const text=c.c, spans=[];
+  const add=(s,cls)=>{if(!s)return;const i=text.toLowerCase().indexOf(String(s).toLowerCase());if(i>=0)spans.push([i,i+s.length,cls])};
+  if(show.def&&c.d)add(c.d.split(" / ")[0].replace(/^\(|\)$/g,""),"d");
+  if(show.ind)(c.i||[]).forEach(([w])=>add(w.replace(/ \(.*\)$/,""),"i"));
+  if(show.fod&&c.f&&c.f!=="none")c.f.split(/,|\+/).map(s=>s.trim()).forEach(s=>add(s.replace(/ \(.*\)$/,""),"f"));
+  spans.sort((a,b)=>a[0]-b[0]);
+  let out="",p=0;for(const [s,e,cls] of spans){if(s<p)continue;out+=esc(text.slice(p,s))+`<mark class="${cls}">${esc(text.slice(s,e))}</mark>`;p=e}
+  return out+esc(text.slice(p));
+}
+
+/* ---------- clue cards ---------- */
+function cardHTML(c){
+  const o=state.open[c.id]||{};
+  const types=(c.t||[]);
+  const src=c.src==="ours"?"From our notes":c.src==="example"?"Extra example for a missing technique":`Added by ${esc(c.by||"us")}${c.date?" · "+esc(c.date):""}`;
+  const hints=(c.h||[]).filter(Boolean);
+  let rev="";
+  if(o.hint)rev+=`<div><b>Hint ${o.hint} of ${hints.length}</b>${hints.slice(0,o.hint).map(esc).join("<br>")}</div>`;
+  if(o.type||!state.hideTypes&&o.any)rev+="";
+  if(o.def)rev+=`<div><b>Definition</b>${esc(c.d||"—")}</div>`;
+  if(o.ind)rev+=`<div><b>Indicator</b>${(c.i&&c.i.length)?c.i.map(([w,k])=>`“${esc(w)}” → ${tagHTML(k)}`).join("<br>"):"No indicator – check for a double definition or a charade."}</div>`;
+  if(o.fod)rev+=`<div><b>Fodder</b>${esc(c.f||"—")}</div>`;
+  if(o.how)rev+=`<div><b>How it works</b><ol>${(c.s||[]).map(s=>`<li>${esc(s)}</li>`).join("")}</ol></div>`+(c.n?`<div class="fix"><b>Correction to the notes</b>${esc(c.n)}</div>`:"");
+  if(o.ans)rev+=`<div><b>Answer</b><span class="big">${esc(c.a)}</span></div>`;
+  const b=(k,label,cls="")=>`<button data-id="${esc(c.id)}" data-k="${k}" aria-pressed="${!!o[k]}" class="${cls}">${label}</button>`;
+  return `<article class="card" id="c-${esc(c.id)}">
+<p class="q">${marked(c,o)} <span style="color:var(--soft)">(${esc(c.e||"?")})</span></p>
+<div class="meta">${state.hideTypes&&!o.ans&&!o.how?"":types.map(tagHTML).join("")} ${src}</div>
+<div class="btns">${hints.length?`<button data-id="${esc(c.id)}" data-k="hint" aria-pressed="${!!o.hint}">${o.hint>=hints.length?"Hide hints":o.hint?"Next hint":"Hint"}</button>`:""}${b("def","Definition")}${b("ind","Indicator")}${b("fod","Fodder")}${b("how","How it works")}${b("ans","Answer","ans")}${b("all","Show everything")}</div>
+${rev?`<div class="rev">${rev}</div>`:""}
+${c.src==="added"?`<div class="own"><button data-edit="${esc(c.id)}">Edit</button><button data-del="${esc(c.id)}">${state.confirm===c.id?"Tap again to delete":"Delete"}</button></div>`:""}
+</article>`;
+}
+function matches(c){
+  if(state.types.size&&!(c.t||[]).some(t=>state.types.has(t)))return false;
+  const q=state.q.trim().toLowerCase();if(!q)return true;
+  return [c.c,c.a,c.d,c.f,...(c.i||[]).map(x=>x[0])].join(" ").toLowerCase().includes(q);
+}
+function renderClues(){
+  const list=allClues().filter(matches);
+  $("count").textContent=`${list.length} clue${list.length===1?"":"s"}${state.q||state.types.size?" match":" in the bank"}`;
+  $("cards").innerHTML=list.length?list.map(cardHTML).join(""):`<div class="empty">Nothing matches yet.</div>`;
+}
+function renderTypeChips(){
+  const used=new Set(allClues().flatMap(c=>c.t||[]));
+  $("typeChips").innerHTML=TYPES.filter(t=>used.has(t.k)).map(t=>`<button class="chip" data-t="${t.k}" aria-pressed="${state.types.has(t.k)}"><span class="dot" style="background:${t.col}"></span>${esc(t.name)}</button>`).join("");
+  $("hideTypes").setAttribute("aria-pressed",state.hideTypes);
+  $("hideTypes").textContent=state.hideTypes?"Clue types hidden":"Clue types shown";
+}
+$("cards").addEventListener("click",e=>{
+  const t=e.target.closest("button");if(!t)return;
+  if(t.dataset.edit)return startEdit(t.dataset.edit);
+  if(t.dataset.del){const id=t.dataset.del;if(state.confirm===id){state.confirm=null;removeClue(id)}else{state.confirm=id;renderClues()}return}
+  const id=t.dataset.id,k=t.dataset.k;if(!id)return;
+  const o=state.open[id]||(state.open[id]={});
+  const c=allClues().find(x=>x.id===id);
+  if(k==="hint"){const n=(c.h||[]).filter(Boolean).length;o.hint=(o.hint||0)>=n?0:(o.hint||0)+1}
+  else if(k==="all"){const on=!o.all;Object.assign(o,{all:on,def:on,ind:on,fod:on,how:on,ans:on,hint:on?(c.h||[]).length:0})}
+  else o[k]=!o[k];
+  const el=$("c-"+id);el.outerHTML=cardHTML(c);
+});
+$("q").addEventListener("input",e=>{state.q=e.target.value;renderClues()});
+$("typeChips").addEventListener("click",e=>{const b=e.target.closest("[data-t]");if(!b)return;const k=b.dataset.t;state.types.has(k)?state.types.delete(k):state.types.add(k);renderTypeChips();renderClues()});
+$("hideTypes").addEventListener("click",()=>{state.hideTypes=!state.hideTypes;saveUI();renderTypeChips();renderClues()});
+
+/* ---------- indicator bank ---------- */
+function usedWords(){
+  const m=new Map();
+  for(const c of allClues())for(const [w,k] of (c.i||[])){const key=w.toLowerCase();if(!m.has(key))m.set(key,{w,k,added:c.src==="added"})}
+  return m;
+}
+function renderBank(){
+  const q=$("iq").value.trim().toLowerCase();
+  const used=usedWords();
+  const extra={};
+  for(const {w,k,added:a} of used.values())(extra[k]=extra[k]||[]).push({w,a});
+  for(const x of addedInds)(extra[x.type]=extra[x.type]||[]).push({w:x.word,a:true,id:x.id});
+  const chip=(w,col,a)=>{const u=used.has(w.toLowerCase());return `<button class="w${u?" used":""}${a?" added":""}" style="background:${col}" data-w="${esc(w)}">${esc(w)}</button>`};
+  const filt=ws=>q?ws.filter(w=>w.toLowerCase().includes(q)):ws;
+  let html="";
+  for(const t of TYPES){
+    let body="";const col=t.col;
+    const base=new Set([...(t.words||[]),...Object.values(t.groups||{}).flat()].map(w=>w.toLowerCase()));
+    const ex=(extra[t.k]||[]).filter(x=>!base.has(x.w.toLowerCase()));
+    const exSeen=new Set();const exU=ex.filter(x=>!exSeen.has(x.w.toLowerCase())&&exSeen.add(x.w.toLowerCase()));
+    if(t.groups)for(const [g,ws] of Object.entries(t.groups)){const f=filt(ws);if(f.length)body+=`<h3>${esc(g)}</h3><div class="words">${f.map(w=>chip(w,col)).join("")}</div>`}
+    if(t.words){const f=filt(t.words);if(f.length)body+=`<div class="words">${f.map(w=>chip(w,col)).join("")}</div>`}
+    const fe=exU.filter(x=>!q||x.w.toLowerCase().includes(q));
+    if(fe.length)body+=`<h3>From our clues</h3><div class="words">${fe.map(x=>chip(x.w,col,x.a)).join("")}</div>`;
+    if(t.pairs){const f=t.pairs.filter(p=>!q||p.join(" ").toLowerCase().includes(q));if(f.length)body+=`<div class="pairs">${f.map(([a,b])=>`<div>${esc(a)} → <b>${esc(b)}</b></div>`).join("")}</div>`}
+    if(body)html+=`<section class="isec"><h2><span class="sw" style="background:${col}"></span>${esc(t.name)} indicators</h2><p>${esc(t.what)}</p>${body}</section>`;
+  }
+  $("ibank").innerHTML=html||`<div class="empty">“${esc(q)}” isn't in the bank yet – add it above if you've seen it used.</div>`;
+}
+$("iq").addEventListener("input",renderBank);
+$("ibank").addEventListener("click",e=>{const b=e.target.closest("[data-w]");if(!b)return;state.q=b.dataset.w;$("q").value=state.q;state.types.clear();renderTypeChips();renderClues();location.hash="clues"});
+$("indType").innerHTML=TYPES.filter(t=>t.k!=="abbreviation").map(t=>`<option value="${t.k}">${esc(t.name)}</option>`).join("");
+$("indForm").addEventListener("submit",async e=>{
+  e.preventDefault();const word=$("indWord").value.trim();if(!word)return;
+  if(!store.ready()){$("dbStatus").textContent="To save, add your save key first (bottom of the 'Add today's clue' tab).";return}
+  const id="i"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+  const x={id,word,type:$("indType").value,by:$("fBy").value||"",at:new Date().toISOString()};
+  try{await store.change(b=>{b.indicators.push(x)},"Add indicator: "+word);$("indWord").value="";}
+  catch(err){$("dbStatus").textContent="Couldn't save that word: "+err.message}
+});
+
+/* ---------- techniques ---------- */
+$("basics").innerHTML=BASICS.map(([a,b])=>`<div><b>${esc(a)}</b>${esc(b)}</div>`).join("");
+function renderTechs(){
+  const clues=allClues();
+  $("techs").innerHTML=TYPES.map(t=>{
+    const ex=clues.find(c=>(c.t||[])[0]===t.k)||clues.find(c=>(c.t||[]).includes(t.k));
+    const n=clues.filter(c=>(c.t||[]).includes(t.k)).length;
+    return `<section class="tech" id="t-${t.k}"><div><h2><span class="sw" style="width:22px;height:22px;border-radius:6px;background:${t.col}"></span>${esc(t.name)}</h2>
+<p>${esc(t.what)}</p><b>How to spot it</b><ul>${t.spot.map(s=>`<li>${esc(s)}</li>`).join("")}</ul>
+${t.lesson?`<a href="${t.lesson}" target="_blank" rel="noopener">Practise this on Minute Cryptic →</a>`:""}</div>
+<div class="ex">${ex?`<b style="font-size:13px;color:var(--soft)">Example from our bank${n>1?` · ${n} clues use this`:""}</b><p class="q">${esc(ex.c)} (${esc(ex.e)})</p><ol>${(ex.s||[]).map(s=>`<li>${esc(s)}</li>`).join("")}</ol><p><b>Answer: ${esc(ex.a)}</b></p>${n>1?`<button class="chip" data-tt="${t.k}">See all ${n} clues</button>`:""}`:`<b>No example in our bank yet.</b>`}</div></section>`}).join("");
+}
+$("techs").addEventListener("click",e=>{const b=e.target.closest("[data-tt]");if(!b)return;state.types=new Set([b.dataset.tt]);state.q="";$("q").value="";renderTypeChips();renderClues();location.hash="clues"});
+
+/* ---------- add form ---------- */
+const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`};
+$("fDate").value=today();
+const formTypes=new Set();
+const typeOpts=TYPES.filter(t=>t.k!=="link");
+function renderFormTypes(){$("fTypes").innerHTML=typeOpts.map(t=>`<button type="button" class="chip" data-ft="${t.k}" aria-pressed="${formTypes.has(t.k)}"><span class="dot" style="background:${t.col}"></span>${esc(t.name)}</button>`).join("")}
+$("fTypes").addEventListener("click",e=>{const b=e.target.closest("[data-ft]");if(!b)return;const k=b.dataset.ft;formTypes.has(k)?formTypes.delete(k):formTypes.add(k);renderFormTypes()});
+let indN=0;
+function addIndRow(w="",k="anagram"){const i=indN++;const d=document.createElement("div");d.className="indrow";d.innerHTML=`<input id="fIw${i}" placeholder="e.g. back" aria-label="Indicator word"><select id="fIk${i}" aria-label="Indicator type">${[...TYPES,T.position].map(t=>`<option value="${t.k}">${esc(t.name)}</option>`).join("")}</select><button type="button" aria-label="Remove">×</button>`;d.querySelector("input").value=w;d.querySelector("select").value=k;d.querySelector("button").onclick=()=>d.remove();$("fInds").append(d)}
+addIndRow();
+$("addInd").onclick=()=>addIndRow();
+function resetForm(){$("addForm").reset();$("fDate").value=today();formTypes.clear();renderFormTypes();$("fInds").innerHTML="";addIndRow();editingId=null;$("cancelEdit").hidden=true;$("saveBtn").textContent="Save to our bank";try{$("fBy").value=JSON.parse(localStorage.getItem("cb-ui")||"{}").by||""}catch(e){}}
+$("cancelEdit").onclick=()=>{resetForm();location.hash="clues"};
+function startEdit(id){
+  const c=added.find(x=>x.id===id);if(!c)return;resetForm();editingId=id;
+  $("fClue").value=c.c||"";$("fEnum").value=c.e||"";$("fAns").value=c.a||"";$("fDate").value=c.date||today();
+  (c.t||[]).forEach(t=>formTypes.add(t));renderFormTypes();
+  $("fDef").value=c.d||"";$("fFod").value=c.f||"";$("fHints").value=(c.h||[]).join("\n");$("fSteps").value=(c.s||[]).join("\n");$("fBy").value=c.by||"";
+  $("fInds").innerHTML="";(c.i&&c.i.length?c.i:[["","anagram"]]).forEach(([w,k])=>addIndRow(w,k));
+  $("cancelEdit").hidden=false;$("saveBtn").textContent="Save changes";location.hash="add";
+}
+$("addForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  if(!store.ready()){$("msg").textContent="Add your save key below first, then try again.";return}
+  const inds=[...$("fInds").querySelectorAll(".indrow")].map(r=>[r.querySelector("input").value.trim(),r.querySelector("select").value]).filter(x=>x[0]);
+  const lines=v=>v.split("\n").map(s=>s.trim()).filter(Boolean);
+  const id=editingId||("u"+Date.now().toString(36)+Math.random().toString(36).slice(2,6));
+  const doc={id,c:$("fClue").value.trim(),e:$("fEnum").value.trim()||String($("fAns").value.replace(/[^a-z]/gi,"").length),a:$("fAns").value.trim().toUpperCase(),t:[...formTypes],d:$("fDef").value.trim(),i:inds,f:$("fFod").value.trim(),h:lines($("fHints").value),s:lines($("fSteps").value),by:$("fBy").value.trim(),date:$("fDate").value||today()};
+  $("saveBtn").disabled=true;$("msg").textContent="Saving…";
+  try{await store.change(b=>{b.clues=b.clues.filter(c=>c.id!==id);b.clues.push(doc)},(editingId?"Edit clue: ":"Add clue: ")+doc.a);saveUI();$("msg").textContent=editingId?"Changes saved ✓":"Saved – it's at the top of the clue bank ✓";const wasEdit=editingId;resetForm();if(wasEdit)location.hash="clues"}
+  catch(err){$("msg").textContent="Couldn't save: "+err.message}
+  finally{$("saveBtn").disabled=false}
+});
+async function removeClue(id){if(!store.ready()){$("dbStatus").textContent="Add your save key to delete clues.";return}try{await store.change(b=>{b.clues=b.clues.filter(c=>c.id!==id)},"Delete clue")}catch(err){$("dbStatus").textContent="Couldn't delete: "+err.message}}
+
+/* ---------- routing ---------- */
+const views=["clues","indicators","techniques","add"];
+function route(){const v=views.includes(location.hash.slice(1))?location.hash.slice(1):"clues";for(const x of views)$("v-"+x).classList.toggle("on",x===v);document.querySelectorAll("#nav a").forEach(a=>a.toggleAttribute("aria-current",a.getAttribute("href")==="#"+v));if(v==="indicators")renderBank();if(v==="techniques")renderTechs()}
+addEventListener("hashchange",()=>{route();scrollTo(0,0)});
+
+function renderAll(){renderTypeChips();renderClues();route()}
+renderFormTypes();if(innerWidth<600)$("filt").open=false;renderAll();
+
+/* ---------- shared storage: bank.json in the GitHub repo ---------- */
+const store=(()=>{
+  const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}};
+  const guess=()=>{const h=location.hostname;if(h.endsWith(".github.io")){const seg=location.pathname.split("/").filter(Boolean)[0];return h.split(".")[0]+"/"+(seg||h)}return ""};
+  let repo=ls("cb-repo")||guess(), key=ls("cb-key")||"", branch="main";
+  const api=p=>`https://api.github.com/repos/${repo}/contents/${p}?ref=${branch}`;
+  const dec=s=>decodeURIComponent(escape(atob(s.replace(/\n/g,""))));
+  const enc=s=>btoa(unescape(encodeURIComponent(s)));
+  const norm=b=>({clues:Array.isArray(b&&b.clues)?b.clues:[],indicators:Array.isArray(b&&b.indicators)?b.indicators:[]});
+  async function read(){
+    if(key){const r=await fetch(api("bank.json"),{headers:{Authorization:"Bearer "+key,Accept:"application/vnd.github+json"},cache:"no-store"});
+      if(r.status===404)return {data:norm({}),sha:null};
+      if(!r.ok)throw new Error(r.status===401?"that save key isn't working":"GitHub said "+r.status);
+      const j=await r.json();return {data:norm(JSON.parse(dec(j.content))),sha:j.sha}}
+    const r=await fetch("bank.json?t="+Date.now(),{cache:"no-store"});if(!r.ok)return {data:norm({}),sha:null};return {data:norm(await r.json()),sha:null};
+  }
+  function apply(d){added=d.clues;addedInds=d.indicators;renderTypeChips();renderClues();if(location.hash==="#indicators")renderBank();if(location.hash==="#techniques")renderTechs()}
+  function status(){$("dbStatus").textContent=key?`Saving is on · ${added.length} clue${added.length===1?"":"s"} added by us so far.`:`${added.length} clue${added.length===1?"":"s"} added by us so far. You can browse everything – to add clues, put in the save key (Add today's clue tab).`}
+  async function load(){try{const {data}=await read();apply(data)}catch(e){$("dbStatus").textContent="Couldn't load our added clues: "+e.message;return}status()}
+  async function change(fn,msg){
+    for(let n=0;n<4;n++){
+      const {data,sha}=await read();fn(data);
+      const r=await fetch(api("bank.json").split("?")[0],{method:"PUT",headers:{Authorization:"Bearer "+key,Accept:"application/vnd.github+json"},body:JSON.stringify({message:msg,branch,content:enc(JSON.stringify(data,null,1)),...(sha?{sha}:{})})});
+      if(r.ok){apply(data);status();return}
+      if(r.status===409||r.status===422)continue;
+      throw new Error(r.status===401||r.status===403?"the save key was refused – check it can write to this repo":"GitHub said "+r.status);
+    }
+    throw new Error("someone else was saving at the same moment – try again");
+  }
+  return {ready:()=>!!(key&&repo),load,change,get repo(){return repo},get key(){return key},
+    set(r,k){repo=r.trim();key=k.trim();ls("cb-repo",repo||null);ls("cb-key",key||null);return load()}};
+})();
+$("kRepo").value=store.repo;$("kKey").value=store.key?"••••••••":"";
+$("keyForm").addEventListener("submit",async e=>{e.preventDefault();const k=$("kKey").value.includes("•")?store.key:$("kKey").value;$("kMsg").textContent="Checking…";await store.set($("kRepo").value,k);$("kMsg").textContent=store.key?"Saved on this device ✓":"Key removed from this device";$("kKey").value=store.key?"••••••••":""});
+$("kForget").onclick=async()=>{await store.set(store.repo,"");$("kKey").value="";$("kMsg").textContent="Key removed from this device"};
+store.load();
+addEventListener("focus",()=>store.load());
+}
+</script>
+</body></html>
